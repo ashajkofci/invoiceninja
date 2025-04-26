@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Invoice Ninja (https://invoiceninja.com).
  *
@@ -325,18 +326,18 @@ class MultiDB
     public static function getCompanyToken($token): ?CompanyToken
     {
         $current_db = config('database.default');
-        
+
         foreach (self::$dbs as $db) {
 
-            if($ct = CompanyToken::on($db)->with([
+            if ($ct = CompanyToken::on($db)->with([
                 'user.account',
                 'company',
-                'account', 
+                'account',
             ])->where('token', $token)->first()) {
 
-                        self::setDB($db);
+                self::setDB($db);
 
-                        return $ct;
+                return $ct;
             }
         }
 

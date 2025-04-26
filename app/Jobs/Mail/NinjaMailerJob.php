@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Invoice Ninja (https://invoiceninja.com).
  *
@@ -97,7 +98,7 @@ class NinjaMailerJob implements ShouldQueue
                 $reply_to_name = $this->nmo->settings->reply_to_email;
             }
 
-        $this->nmo->mailable->replyTo($this->nmo->settings->reply_to_email, $reply_to_name);
+            $this->nmo->mailable->replyTo($this->nmo->settings->reply_to_email, $reply_to_name);
         } elseif (isset($this->nmo->invitation->user)) {
             $this->nmo->mailable->replyTo($this->nmo->invitation->user->email, $this->nmo->invitation->user->present()->name());
         } else {
@@ -249,7 +250,7 @@ class NinjaMailerJob implements ShouldQueue
 
             if ($e instanceof PostmarkException) { //postmark specific failure
 
-                                
+
                 try {
                     $response = json_decode($e->getMessage(), true);
                     if (is_array($response) && isset($response['Message'])) {
@@ -522,7 +523,7 @@ class NinjaMailerJob implements ShouldQueue
     private function checkValidSendingUser($user)
     {
         /* Always ensure the user is set on the correct account */
-        if (!$user ||($user->account_id != $this->company->account_id)) {
+        if (!$user || ($user->account_id != $this->company->account_id)) {
             $this->nmo->settings->email_sending_method = 'default';
             return $this->setMailDriver();
         }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Invoice Ninja (https://invoiceninja.com).
  *
@@ -40,7 +41,7 @@ class ProductFactory
         $product->custom_value8 = '';
         $product->is_deleted = false;
         $product->tax_id = 1;
-        
+
 
         return $product;
     }

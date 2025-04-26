@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Invoice Ninja (https://invoiceninja.com).
  *
@@ -174,7 +175,7 @@ class NordigenController extends BaseController
             if (isset($nordigen_account['error'])) {
                 continue;
             }
-            
+
             $bank_integration = false;
 
             try {
