@@ -2362,7 +2362,7 @@ $lang = array(
     'contact_custom2' => 'اتصل بـ Second Custom',
     'currency' => 'عملة',
     'ofx_help' => 'لاستكشاف الأخطاء وإصلاحها ، تحقق من التعليقات على :ofxhome_link واختبرها باستخدام :ofxget_link.',
-    'comments' => 'Comments',
+    'comments' => 'تعليقات',
 
     'item_product' => 'المنتج البند',
     'item_notes' => 'ملاحظات البند',
@@ -2869,7 +2869,7 @@ $lang = array(
     'reopened' => 'أعيد فتحه',
     'priority' => 'أولوية',
     'last_updated' => 'آخر تحديث',
-    'comment' => 'Comment',
+    'comment' => 'تعليق',
     'tags' => 'العلامات',
     'linked_objects' => 'كائنات مرتبطة',
     'low' => 'قليل',
@@ -5551,8 +5551,11 @@ $lang = array(
     'plan_selected' => 'الخطة المختارة',
     'invalid_date_create_syntax' => 'صيغة التاريخ غير صالحة',
     'start_and_end_date_required' => 'تاريخ البدء والانتهاء مطلوبين',
-    'project_value' => 'Project Value',
-    'invalid_csv_data' => 'Invalid CSV data, your import was cancelled.',
+    'project_value' => 'قيمة المشروع',
+    'invalid_csv_data' => 'بيانات CSV غير صالحة، تم إلغاء استيرادك.',
+    'selected_products' => 'منتجات مختارة',
+    'create_company_error_unauthorized' => 'ليس لديك صلاحية إنشاء شركة. مالك حساب فقط هو من يستطيع إنشاء الشركة.',
+    'deleted_location' => 'تم حذف الموقع',
 );
 
 return $lang;
