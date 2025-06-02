@@ -334,6 +334,7 @@ class MultiDB
                 'user.account',
                 'company',
                 'account',
+                'cu'
             ])->where('token', $token)->first()) {
 
                 self::setDB($db);
