@@ -156,13 +156,27 @@ class InvoiceItemExport extends BaseExport
         return $this->csv->toString();
     }
 
+    private function filterItems(array $items): array
+    {
+
+        //if we have product filters in place, we will also need to filter the items at this level:
+        if (isset($this->input['product_key'])) {
+            $products = explode(",", $this->input['product_key']);
+            $items = array_filter($items, function ($item) use ($products) {
+                return in_array($item->product_key, $products);
+            });
+        }
+
+        return $items;
+    }
+
     private function iterateItems(Invoice $invoice)
     {
         $transformed_invoice = $this->buildRow($invoice);
 
         $transformed_items = [];
 
-        foreach ($invoice->line_items as $item) {
+        foreach ($this->filterItems($invoice->line_items) as $item) {
             $item_array = [];
 
             foreach (array_values(array_intersect($this->input['report_keys'], $this->item_report_keys)) as $key) { //items iterator produces item array
