@@ -95,25 +95,11 @@ class PreviewInvoiceRequest extends Request
             return $this->stubInvitation();
         }
 
-        $contact_id = false;
-
-        if (isset($this->invitations[0]['client_contact_id'])) {
-            $contact_id = $this->invitations[0]['client_contact_id'];
-        }
-
-        match ($this->entity) {
-            'invoice' => $invitation = InvoiceInvitation::withTrashed()->where('invoice_id', $this->entity_id)->when($contact_id, function ($query) use ($contact_id) {
-                $query->where('client_contact_id', $contact_id);
-            })->first(),
-            'quote' => $invitation = QuoteInvitation::withTrashed()->where('quote_id', $this->entity_id)->when($contact_id, function ($query) use ($contact_id) {
-                $query->where('client_contact_id', $contact_id);
-            })->first(),
-            'credit' => $invitation = CreditInvitation::withTrashed()->where('credit_id', $this->entity_id)->when($contact_id, function ($query) use ($contact_id) {
-                $query->where('client_contact_id', $contact_id);
-            })->first(),
-            'recurring_invoice' => $invitation = RecurringInvoiceInvitation::withTrashed()->where('recurring_invoice_id', $this->entity_id)->when($contact_id, function ($query) use ($contact_id) {
-                $query->where('client_contact_id', $contact_id);
-            })->first(),
+        match($this->entity) {
+            'invoice' => $invitation = InvoiceInvitation::withTrashed()->where('invoice_id', $this->entity_id)->orderBy('deleted_at','asc')->first(),
+            'quote' => $invitation = QuoteInvitation::withTrashed()->where('quote_id', $this->entity_id)->orderBy('deleted_at','asc')->first(),
+            'credit' => $invitation = CreditInvitation::withTrashed()->where('credit_id', $this->entity_id)->orderBy('deleted_at','asc')->first(),
+            'recurring_invoice' => $invitation = RecurringInvoiceInvitation::withTrashed()->where('recurring_invoice_id', $this->entity_id)->orderBy('deleted_at','asc')->first(),
             default => $invitation = false,
         };
 
