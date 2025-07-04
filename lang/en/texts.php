@@ -5610,6 +5610,8 @@ $lang = array(
     'docuninja_disable_warning' => 'This will remove all access to your DocuNinja account.',
     'docuninja_downgrade_info' => 'Your user limit will automatically be reduced at the end of the current billing cycle.',
     'recurring_invoice_item' => 'Recurring Invoice Item',
+    'disable_recurring_payment_notification' => 'Disable Recurring Payment Notification',
+    'disable_recurring_payment_notification_help' => 'Successful recurring invoice payment notifications will not be sent.',
 );
 
 return $lang;
