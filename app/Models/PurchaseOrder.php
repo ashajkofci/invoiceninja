@@ -60,6 +60,7 @@ use App\Events\PurchaseOrder\PurchaseOrderWasEmailed;
  * @property float $tax_rate3
  * @property float $total_taxes
  * @property bool $uses_inclusive_taxes
+ * @property int|null $location_id
  * @property string|null $reminder1_sent
  * @property string|null $reminder2_sent
  * @property string|null $reminder3_sent
@@ -110,6 +111,8 @@ use App\Events\PurchaseOrder\PurchaseOrderWasEmailed;
  * @property \App\Models\PurchaseOrderInvitation $invitation
  * @property \App\Models\Currency|null $currency
  * @property \App\Models\Location|null $location
+ * @property object|null $tax_data
+ * @property object|null $e_invoice
  * @method static \Illuminate\Database\Eloquent\Builder|PurchaseOrder exclude($columns)
  * @method static \Database\Factories\PurchaseOrderFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|PurchaseOrder filter(\App\Filters\QueryFilters $filters)
