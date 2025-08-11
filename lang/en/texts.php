@@ -5655,6 +5655,7 @@ $lang = array(
     'einvoice_received_body' => 'You have received :count new E-Invoice/s.<br><br>Login to view.',
     'download_files_too_large' => 'Some files were too large to attach directly to the email. Please use the links below to download these individually.',
     'restore_disabled_verifactu' => 'You cannot restore an invoice once it has been deleted',
+    'delete_disabled_verifactu' => 'You cannot delete an invoice once it has been cancelled',
 );
 
 return $lang;
