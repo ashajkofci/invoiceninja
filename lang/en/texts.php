@@ -5657,6 +5657,10 @@ $lang = array(
     'restore_disabled_verifactu' => 'You cannot restore an invoice once it has been deleted',
     'delete_disabled_verifactu' => 'You cannot delete an invoice once it has been cancelled or modified',
     'rectify' => 'Rectificar',
+    'verifactu_invoice_send_success' => 'Invoice :invoice for :client sent to AEAT successfully',
+    'verifactu_invoice_sent_failure' => 'Invoice :invoice for :client failed to send to AEAT :notes',
+    'verifactu_cancellation_send_success' => 'Invoice cancellation for :invoice sent to AEAT successfully',
+    'verifactu_cancellation_send_failure' => 'Invoice cancellation for :invoice failed to send to AEAT :notes',
 );
 
 return $lang;
