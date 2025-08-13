@@ -5633,7 +5633,7 @@ $lang = array(
     'include_project_tasks_help' => 'Also invoice tasks that are part of a project',
     'tax_nexus' => 'Tax Nexus',
     'tax_period_report' => 'Tax Period Report',
-    'created_by' => 'Created by',
+    'creator' => 'Created by',
 );
 
 return $lang;
