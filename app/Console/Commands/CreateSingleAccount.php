@@ -423,6 +423,18 @@ class CreateSingleAccount extends Command
             'quantity' => 1,
         ]);
 
+        
+        $p1a = Product::factory()->create([
+            'user_id' => $user->id,
+            'company_id' => $company->id,
+            'product_key' => 'pro_plan_annual',
+            'notes' => 'The Pro Plan Annual',
+            'cost' => 120,
+            'price' => 120,
+            'quantity' => 1,
+        ]);
+
+
         $p2 = Product::factory()->create([
             'user_id' => $user->id,
             'company_id' => $company->id,
@@ -557,6 +569,19 @@ class CreateSingleAccount extends Command
             $sub->save();
 
         }
+
+        
+
+        $sub = SubscriptionFactory::create($company->id, $user->id);
+        $sub->id = 66;
+        $sub->name = " PRO Pro Plan Annual";
+        $sub->group_id = $gs->id;
+        $sub->recurring_product_ids = "{$p1a->hashed_id}";
+        $sub->webhook_configuration = $webhook_config;
+        $sub->allow_plan_changes = true;
+        $sub->frequency_id = RecurringInvoice::FREQUENCY_ANNUALLY;
+        $sub->save();
+
 
         $_sub = $sub->replicate();
         $_sub->id = 41;
