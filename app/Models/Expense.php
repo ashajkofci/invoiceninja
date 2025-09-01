@@ -132,6 +132,16 @@ class Expense extends BaseModel
     use Filterable;
     use Searchable;
 
+    /**
+     * Get the index name for the model.
+     *
+     * @return string
+     */
+    public function searchableAs(): string
+    {
+        return 'expenses_v2';
+    }
+
     protected $fillable = [
         'client_id',
         'assigned_user_id',
