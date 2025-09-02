@@ -4488,7 +4488,7 @@
             "dist": {
                 "type": "path",
                 "url": "../admin-api",
-                "reference": "5902de1ea94236c834aabb09a821689224093502"
+                "reference": "d81d466bee660731986a8cd8a73262d63d758a1d"
             },
             "require": {
                 "afosto/yaac": "^1.5",
@@ -4524,7 +4524,7 @@
             },
             "autoload-dev": {
                 "psr-4": {
-                    "InvoiceNinja\\AdminApi\\Tests\\": "tests/"
+                    "Tests\\": "tests/"
                 }
             },
             "license": [
