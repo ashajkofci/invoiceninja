@@ -4488,7 +4488,7 @@
             "dist": {
                 "type": "path",
                 "url": "../admin-api",
-                "reference": "d81d466bee660731986a8cd8a73262d63d758a1d"
+                "reference": "f0a7806b6caa7012410f1852ed266fb948c99827"
             },
             "require": {
                 "afosto/yaac": "^1.5",
