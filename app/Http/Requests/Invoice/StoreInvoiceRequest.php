@@ -166,8 +166,10 @@ class StoreInvoiceRequest extends Request
             $input['terms'] = str_replace("\n", "", $input['terms']);
         }
 
-        $input['lock_key'] = $key;
-
+        if(isset($input['sync'])){
+            unset($input['sync']);
+        }
+        
         $this->replace($input);
     }
 }
