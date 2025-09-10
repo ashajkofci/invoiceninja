@@ -112,14 +112,11 @@ class MapSettings extends AbstractService
 
     private function handleCompanyGateways(?string $company_gateway_ids): string
     {
-        if (!$company_gateway_ids) {
-            return "No Special Configuration.";
-        }
-
-        if ($company_gateway_ids == "0") {
+        nlog($company_gateway_ids);
+        if($company_gateway_ids == "0") {
             return "Payment Gateways Disabled!";
         }
-
+        
         if ($company_gateway_ids == "") {
             return "No Special Configuration.";
         }
