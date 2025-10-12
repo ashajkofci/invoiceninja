@@ -272,7 +272,7 @@ class UpdateCompanyRequest extends Request
                 }
             }
 
-            if($this->company->settings->e_invoice_type == 'VERIFACTU') {
+            if($this->company->verifactuEnabled()) {
                 $settings['lock_invoices'] = 'when_sent';
                 $settings['e_invoice_type'] = 'VERIFACTU';
             }
