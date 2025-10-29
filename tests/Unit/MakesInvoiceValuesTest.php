@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Invoice Ninja (https://invoiceninja.com).
  *
@@ -15,7 +16,7 @@ use App\Utils\Helpers;
 use Tests\TestCase;
 
 /**
- * 
+ *
  *   App\Utils\Traits\MakesInvoiceValues
  */
 class MakesInvoiceValuesTest extends TestCase
