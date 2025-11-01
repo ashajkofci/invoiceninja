@@ -590,6 +590,8 @@ class TemplateService
                 ->map(function ($invoice) {
 
                     $payments = [];
+
+                    /** @var Invoice $invoice */
                     $this->entity = $invoice;
                     $poids_total = $this->poidsTotal($invoice);
 
