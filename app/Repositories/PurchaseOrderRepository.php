@@ -72,6 +72,7 @@ class PurchaseOrderRepository extends BaseRepository
                             $new_invitation->purchase_order_id = $purchase_order->id;
                             $new_invitation->vendor_contact_id = $contact->id;
                             $new_invitation->key = $this->createDbHash($purchase_order->company->db);
+                            $new_invitation->can_sign = isset($invitation['can_sign']) ? $invitation['can_sign'] : false;
                             $new_invitation->saveQuietly();
                         }
                     }
