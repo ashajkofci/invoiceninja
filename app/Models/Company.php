@@ -65,7 +65,7 @@ use Laracasts\Presenter\PresentableTrait;
  * @property string|null $first_month_of_year
  * @property string $portal_mode
  * @property string|null $portal_domain
- * @property int $enable_modules //alias for DocuNinja is active
+ * @property bool $enable_modules //alias for DocuNinja is active
  * @property object $custom_fields
  * @property \App\DataMapper\CompanySettings|\stdClass $settings
  * @property string $slack_webhook_url
@@ -1127,5 +1127,12 @@ class Company extends BaseModel
             // Check if sync direction allows push
             return $direction === 'push' || $direction === 'bidirectional';
         });
+    }
+
+
+    public function docuninjaActive(): bool
+    {
+        return $this->enable_modules && $this->account->hasFeature(\App\Models\Account::FEATURE_INVOICE_SETTINGS);
+        // return $this->enable_modules && Ninja::isHosted();
     }
 }
