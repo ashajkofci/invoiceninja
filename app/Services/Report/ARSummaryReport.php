@@ -141,21 +141,27 @@ class ARSummaryReport extends BaseExport
 
         $query = $this->filterByUserPermissions($query);
 
-        $clients = $query->orderBy('balance', 'desc')->get();
-        
-        if ($clients->isEmpty()) {
-            return;
-        }
-
-        $clientIds = $clients->pluck('id')->toArray();
-
-        // Fetch all aging data in a single optimized query
-        $agingData = $this->getAgingDataOptimized($clientIds);
-
-        // Build rows from cached data
-        foreach ($clients as $client) {
-            $this->csv->insertOne($this->buildRowOptimized($client, $agingData));
-        }
+        // Process clients in chunks to avoid whereIn() SQL limits
+        // For 100,000 clients, this creates 100 chunks with 1 query each
+        $query->orderBy('balance', 'desc')
+            ->chunk($this->chunkSize, function ($clientChunk) {
+                $clientIds = $clientChunk->pluck('id')->toArray();
+                
+                if (empty($clientIds)) {
+                    return true; // Continue to next chunk
+                }
+                
+                // Fetch aging data for this chunk (1 query per chunk)
+                $agingData = $this->getAgingDataOptimized($clientIds);
+                
+                // Build rows from cached data
+                foreach ($clientChunk as $client) {
+                    /** @var \App\Models\Client $client */
+                    $this->csv->insertOne($this->buildRowOptimized($client, $agingData));
+                }
+                
+                return true; // Continue to next chunk
+            });
     }
 
     public function getPdf()
