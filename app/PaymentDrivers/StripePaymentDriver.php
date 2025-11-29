@@ -135,7 +135,6 @@ class StripePaymentDriver extends BaseDriver implements SupportsHeadlessInterfac
             // Stripe::setApiVersion('2024-04-10');
             Stripe::setApiVersion('2025-03-31.basil');
         }
-            $this->webhook_secret = $this->company_gateway->getConfigField('webhookSecret');
 
         return $this;
     }
@@ -719,12 +718,11 @@ class StripePaymentDriver extends BaseDriver implements SupportsHeadlessInterfac
                     $request->getContent(),
                     $sig_header,
                     $webhook_secret
-        };
+        );
         } catch (\Stripe\Exception\SignatureVerificationException $e) {
             nlog("Stripe webhook signature verification failed: " . $e->getMessage());
             return response()->json(['error' => 'Invalid signature'], 403);
         }
-    }
         
         if ($request->type === 'customer.source.updated') {
             $ach = new ACH($this);
