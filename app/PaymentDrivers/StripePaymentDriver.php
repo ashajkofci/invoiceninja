@@ -719,8 +719,13 @@ class StripePaymentDriver extends BaseDriver implements SupportsHeadlessInterfac
                     $request->getContent(),
                     $sig_header,
                     $webhook_secret
+        };
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            nlog("Stripe webhook signature verification failed: " . $e->getMessage());
+            return response()->json(['error' => 'Invalid signature'], 403);
         }
-
+    }
+        
         if ($request->type === 'customer.source.updated') {
             $ach = new ACH($this);
             $ach->updateBankAccount($request->all());
