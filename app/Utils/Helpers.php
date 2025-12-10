@@ -54,7 +54,7 @@ class Helpers
         return $total;
     }
 
-    public static function sharedEmailVariables(?Client $client, array $settings = null): array
+    public static function sharedEmailVariables(?Client $client, ?array $settings = null): array
     {
         if (! $client) {
             $elements['signature'] = '';
