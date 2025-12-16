@@ -5694,6 +5694,13 @@ $lang = array(
     'activity_156' => 'Invoice cancellation for :invoice sent to AEAT successfully',
     'activity_157' => 'Invoice cancellation for :invoice failed to send to AEAT :notes',
     'activity_158' => 'Quote :quote was rejected by :client :notes',
+    'quotes_with_status_sent_can_be_rejected' => 'Only quotes with "Sent" status can be rejected.',
+    'reject' => 'Reject',
+    'rejected' => 'Rejected',
+    'reject_quote' => 'Reject Quote',
+    'reject_quote_confirmation' => 'Are you sure you want to reject this quote?',
+    'reason' => 'Reason',
+    'enter_reason' => 'Enter a reason...',
 );
 
 return $lang;
