@@ -1993,11 +1993,11 @@ try {
     private function transformId(string $resource, ?string $old): ?int
     {
 
-        if (empty($old) || in_array($old,  ['WjnegYbwZ1'])) {
+        if (empty($old) || in_array($old, ['WjnegYbwZ1', 'WjnegnldwZ'])) {
             return null;
         }
 
-        if($resource == 'tasks' && in_array($old,  ['WjnegnldwZ','kQBeX5layK'])) {
+        if ($resource == 'tasks' && $old == 'kQBeX5layK') {
             return null;
         }
 
