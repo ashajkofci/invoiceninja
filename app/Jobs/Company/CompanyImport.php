@@ -1690,7 +1690,15 @@ try {
                         $key = $activity_invitation_key;
                     }
 
-                    $obj_array["{$value}"] = $this->transformId($key, $obj->{$value});
+                    if($class == 'App\Models\Activity'){
+
+                        if(isset($this->ids[$key][$obj->{$value}])) 
+                            $obj_array["{$value}"] = $this->ids[$key][$obj->{$value}];
+                    }
+                    else {
+                        $obj_array["{$value}"] = $this->transformId($key, $obj->{$value});
+                    }
+
                 }
             }
 
@@ -1993,11 +2001,11 @@ try {
     private function transformId(string $resource, ?string $old): ?int
     {
 
-        if (empty($old) || in_array($old, ['WjnegYbwZ1', 'WjnegnldwZ'])) {
+        if (empty($old) || in_array($old,  ['WjnegYbwZ1'])) {
             return null;
         }
 
-        if ($resource == 'tasks' && $old == 'kQBeX5layK') {
+        if($resource == 'tasks' && in_array($old,  ['WjnegnldwZ','kQBeX5layK','MVyb895dvA','OpnelpJeKB'])) {
             return null;
         }
 
