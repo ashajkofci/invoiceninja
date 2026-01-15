@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "228eedbadd1a2b6ef249f9add89cf93b",
+    "content-hash": "271847a9fd655ccbc46e4e3e28d86a09",
     "packages": [
         {
             "name": "afosto/yaac",
