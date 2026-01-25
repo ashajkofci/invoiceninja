@@ -291,7 +291,7 @@ class Invoice extends BaseModel
             'custom_value8' => (string)$this->custom_value8,
             'company_key' => $this->company->company_key,
             'po_number' => (string) $this->po_number,
-            'line_items' => (array) $this->line_items,
+            //'line_items' => (array) $this->line_items, //@todo - reinstate this when elastic indexes have been rebuilt
         ];
     }
 
