@@ -41,6 +41,7 @@ use League\CommonMark\CommonMarkConverter;
  * @property float $price
  * @property float $quantity
  * @property string|null $tax_name1
+ * @property string|null $income_account_id
  * @property float $tax_rate1
  * @property string|null $tax_name2
  * @property float $tax_rate2
@@ -115,6 +116,7 @@ class Product extends BaseModel
         'group_show_item_unit_price',
         'group_has_price',
         'group_price',
+        'income_account_id',
     ];
 
     protected $casts = [

@@ -53,6 +53,7 @@ class UpdateProductRequest extends Request
         $rules['group_items'] = 'sometimes|array';
         $rules['group_items.*.product_id'] = 'required';
         $rules['group_items.*.quantity'] = 'required|numeric|min:0.0001';
+        $rules['income_account_id'] = 'bail|sometimes|nullable|string|max:64';
 
         return $rules;
     }
