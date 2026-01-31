@@ -5714,6 +5714,7 @@ $lang = array(
     'new_resource' => 'New Resource',
     'drop_your_logo_here' => 'Drop your logo here or click to browse', 
     'save_to_enable_health_check' => 'Health check will be available after saving the gateway changes.',
+    'audit_log' => 'Audit Log',
 );
 
 return $lang;
