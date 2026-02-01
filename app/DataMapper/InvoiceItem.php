@@ -94,6 +94,7 @@ class InvoiceItem
     public $group_has_price = false;
 
     public $group_price = 0;
+    public $income_account_id = '';
 
     public static $casts = [
         'net_cost' => 'float',
@@ -136,5 +137,6 @@ class InvoiceItem
         'group_show_item_unit_price' => 'bool',
         'group_has_price' => 'bool',
         'group_price' => 'float',
+        'income_account_id' => 'string',
     ];
 }
