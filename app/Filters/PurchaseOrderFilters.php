@@ -100,7 +100,7 @@ class PurchaseOrderFilters extends QueryFilters
                 ->orWhere('custom_value7', 'like', '%'.$filter.'%')
                 ->orWhere('custom_value8', 'like', '%'.$filter.'%')
                 ->orWhereHas('vendor', function ($q) use ($filter) {
-                    $q->where('name', 'like', '%'.$filter.'%');
+                    $q->where('name', 'like', '%' . $filter . '%');
                 })
                 ->orWhereRaw("
                 JSON_UNQUOTE(JSON_EXTRACT(
@@ -108,7 +108,7 @@ class PurchaseOrderFilters extends QueryFilters
                         JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].notes')), 
                         JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].product_key'))
                     ), '$[*]')
-                ) LIKE ?", ['%'.$filter.'%']);
+                ) LIKE ?", ['%' . $filter . '%']);
         });
     }
 

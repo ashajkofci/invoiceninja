@@ -46,12 +46,12 @@ class QuoteFilters extends QueryFilters
                   ->orWhere('custom_value7', 'like', '%'.$filter.'%')
                   ->orWhere('custom_value8', 'like', '%'.$filter.'%')
                   ->orWhereHas('client', function ($q) use ($filter) {
-                      $q->where('name', 'like', '%'.$filter.'%');
+                      $q->where('name', 'like', '%' . $filter . '%');
                   })
                   ->orWhereHas('client.contacts', function ($q) use ($filter) {
-                      $q->where('first_name', 'like', '%'.$filter.'%')
-                        ->orWhere('last_name', 'like', '%'.$filter.'%')
-                        ->orWhere('email', 'like', '%'.$filter.'%');
+                      $q->where('first_name', 'like', '%' . $filter . '%')
+                        ->orWhere('last_name', 'like', '%' . $filter . '%')
+                        ->orWhere('email', 'like', '%' . $filter . '%');
                   })
                                             ->orWhereRaw("
                             JSON_UNQUOTE(JSON_EXTRACT(
@@ -59,7 +59,7 @@ class QuoteFilters extends QueryFilters
                                     JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].notes')), 
                                     JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].product_key'))
                                 ), '$[*]')
-                            ) LIKE ?", ['%'.$filter.'%']);
+                            ) LIKE ?", ['%' . $filter . '%']);
             //   ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].notes')) LIKE ?", ['%'.$filter.'%']);
         });
     }
@@ -89,7 +89,7 @@ class QuoteFilters extends QueryFilters
         }
 
         $this->builder->where(function ($query) use ($status_parameters) {
-            
+
             if (in_array('sent', $status_parameters)) {
                 $query->orWhere(function ($q) {
                     $q->where('status_id', Quote::STATUS_SENT)
@@ -177,7 +177,7 @@ class QuoteFilters extends QueryFilters
         }
 
         if ($sort_col[0] == 'client_id') {
-            return $this->builder->orderByRaw('ISNULL(client_id), client_id '. $dir)
+            return $this->builder->orderByRaw('ISNULL(client_id), client_id ' . $dir)
                     ->orderBy(\App\Models\Client::select('name')
                     ->whereColumn('clients.id', 'quotes.client_id'), $dir);
         }

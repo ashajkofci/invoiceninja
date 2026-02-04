@@ -95,12 +95,12 @@ class CreditFilters extends QueryFilters
                           ->orWhere('credits.custom_value7', 'like', '%'.$filter.'%')
                           ->orWhere('credits.custom_value8', 'like', '%'.$filter.'%')
                           ->orWhereHas('client', function ($q) use ($filter) {
-                              $q->where('name', 'like', '%'.$filter.'%');
+                              $q->where('name', 'like', '%' . $filter . '%');
                           })
                           ->orWhereHas('client.contacts', function ($q) use ($filter) {
-                              $q->where('first_name', 'like', '%'.$filter.'%')
-                                ->orWhere('last_name', 'like', '%'.$filter.'%')
-                                ->orWhere('email', 'like', '%'.$filter.'%');
+                              $q->where('first_name', 'like', '%' . $filter . '%')
+                                ->orWhere('last_name', 'like', '%' . $filter . '%')
+                                ->orWhere('email', 'like', '%' . $filter . '%');
                           })
                                                     ->orWhereRaw("
                             JSON_UNQUOTE(JSON_EXTRACT(
@@ -108,7 +108,7 @@ class CreditFilters extends QueryFilters
                                     JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].notes')), 
                                     JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].product_key'))
                                 ), '$[*]')
-                            ) LIKE ?", ['%'.$filter.'%']);
+                            ) LIKE ?", ['%' . $filter . '%']);
             //   ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(line_items, '$[*].notes')) LIKE ?", ['%'.$filter.'%']);
         });
     }
@@ -154,7 +154,7 @@ class CreditFilters extends QueryFilters
         $dir = ($sort_col[1] == 'asc') ? 'asc' : 'desc';
 
         if ($sort_col[0] == 'client_id') {
-            return $this->builder->orderByRaw('ISNULL(client_id), client_id '. $dir)
+            return $this->builder->orderByRaw('ISNULL(client_id), client_id ' . $dir)
                     ->orderBy(\App\Models\Client::select('name')
                     ->whereColumn('clients.id', 'credits.client_id'), $dir);
         }

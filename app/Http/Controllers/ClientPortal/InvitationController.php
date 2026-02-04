@@ -77,9 +77,9 @@ class InvitationController extends Controller
 
         $is_silent = 'false';
         $session_is_silent = session()->get('is_silent') ?? false;
-        $key = $entity.'_id';
+        $key = $entity . '_id';
 
-        $entity_obj = 'App\Models\\'.ucfirst(Str::camel($entity)).'Invitation';
+        $entity_obj = 'App\Models\\' . ucfirst(Str::camel($entity)) . 'Invitation';
 
         $invitation = $entity_obj::withTrashed()
                                     ->with($entity)
@@ -122,7 +122,7 @@ class InvitationController extends Controller
             if (!auth()->guard('contact')->check()) {
                 $this->middleware('auth:contact');
                 /** @var \App\Models\InvoiceInvitation | \App\Models\QuoteInvitation | \App\Models\CreditInvitation | \App\Models\RecurringInvoiceInvitation $invitation */
-                return redirect()->route('client.login', ['intended' => route('client.'.$entity.'.show', [$entity => $this->encodePrimaryKey($invitation->{$key}), 'silent' => $is_silent])]);
+                return redirect()->route('client.login', ['intended' => route('client.' . $entity . '.show', [$entity => $this->encodePrimaryKey($invitation->{$key}), 'silent' => $is_silent])]);
             }
 
         } else {
@@ -145,11 +145,11 @@ class InvitationController extends Controller
         } else {
             $is_silent = 'true';
 
-            return redirect()->route('client.'.$entity.'.show', [$entity => $this->encodePrimaryKey($invitation->{$key}), 'silent' => $is_silent]);
+            return redirect()->route('client.' . $entity . '.show', [$entity => $this->encodePrimaryKey($invitation->{$key}), 'silent' => $is_silent]);
 
         }
 
-        return redirect()->route('client.'.$entity.'.show', [$entity => $this->encodePrimaryKey($invitation->{$key})]);
+        return redirect()->route('client.' . $entity . '.show', [$entity => $this->encodePrimaryKey($invitation->{$key})]);
 
     }
 
@@ -189,9 +189,9 @@ class InvitationController extends Controller
             return response()->json(['message' => 'Invalid resource request']);
         }
 
-        $key = $entity.'_id';
+        $key = $entity . '_id';
 
-        $entity_obj = 'App\Models\\'.ucfirst(Str::camel($entity)).'Invitation';
+        $entity_obj = 'App\Models\\' . ucfirst(Str::camel($entity)) . 'Invitation';
 
         $invitation = $entity_obj::withTrashed()
                                     ->where('key', $invitation_key)
@@ -202,7 +202,7 @@ class InvitationController extends Controller
             return response()->json(["message" => "no record found"], 400);
         }
 
-        $file_name = $invitation->{$entity}->numberFormatter().'.pdf';
+        $file_name = $invitation->{$entity}->numberFormatter() . '.pdf';
 
         $file = (new CreateRawPdf($invitation))->handle();
 
@@ -217,15 +217,13 @@ class InvitationController extends Controller
         },  $file_name, $headers);
     }
 
-    public function routerForIframe(string $entity, string $client_hash, string $invitation_key)
-    {
-    }
+    public function routerForIframe(string $entity, string $client_hash, string $invitation_key) {}
 
 
     public function handlePasswordSet(Request $request)
     {
-        $entity_obj = 'App\Models\\'.ucfirst(Str::camel($request->entity_type)).'Invitation';
-        $key = $request->entity_type.'_id';
+        $entity_obj = 'App\Models\\' . ucfirst(Str::camel($request->entity_type)) . 'Invitation';
+        $key = $request->entity_type . '_id';
 
         $invitation = $entity_obj::where('key', $request->invitation_key)
                                     ->whereHas($request->entity_type, function ($query) {
@@ -257,7 +255,7 @@ class InvitationController extends Controller
             }
         }
 
-        return redirect()->route('client.'.$request->entity_type.'.show', [$request->entity_type => $this->encodePrimaryKey($invitation->{$key})]);
+        return redirect()->route('client.' . $request->entity_type . '.show', [$request->entity_type => $this->encodePrimaryKey($invitation->{$key})]);
     }
 
     public function paymentRouter(string $contact_key, string $payment_id)
@@ -316,9 +314,9 @@ class InvitationController extends Controller
         }
 
         if ($invoice->partial > 0) {
-            $amount = round($invoice->partial, (int)$invoice->client->currency()->precision);
+            $amount = round($invoice->partial, (int) $invoice->client->currency()->precision);
         } else {
-            $amount = round($invoice->balance, (int)$invoice->client->currency()->precision);
+            $amount = round($invoice->balance, (int) $invoice->client->currency()->precision);
         }
 
         $gateways = $invitation->contact->client->service()->getPaymentMethods($amount);

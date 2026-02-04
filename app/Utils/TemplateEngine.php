@@ -51,7 +51,7 @@ class TemplateEngine
     public $template;
 
     /** @var \App\Models\Invoice | \App\Models\Quote | \App\Models\Credit | \App\Models\PurchaseOrder | \App\Models\RecurringInvoice | \App\Models\Payment $entity_obj **/
-    private \App\Models\Invoice | \App\Models\Quote | \App\Models\Credit | \App\Models\PurchaseOrder | \App\Models\RecurringInvoice | \App\Models\Payment $entity_obj;
+    private \App\Models\Invoice|\App\Models\Quote|\App\Models\Credit|\App\Models\PurchaseOrder|\App\Models\RecurringInvoice|\App\Models\Payment $entity_obj;
 
     /** @var \App\Models\Company | \App\Models\Client | null $settings_entity **/
     private $settings_entity;
@@ -342,7 +342,7 @@ class TemplateEngine
                     'client_id' => $client->id,
                     'amount' => 10,
                     'balance' => 10,
-                    'number' => rand(1, 10000)
+                    'number' => rand(1, 10000),
                 ]);
 
                 /** @var \App\Models\InvoiceInvitation $invitation */

@@ -81,9 +81,9 @@ class StoreProductRequest extends Request
             $input['assigned_user_id'] = $this->decodePrimaryKey($input['assigned_user_id']);
         }
 
-        $input['tax_name1'] =  $input['tax_name1'] ?? '';
-        $input['tax_name2'] =  $input['tax_name2'] ?? '';
-        $input['tax_name3'] =  $input['tax_name3'] ?? '';
+        $input['tax_name1'] ??= '';
+        $input['tax_name2'] ??= '';
+        $input['tax_name3'] ??= '';
 
         foreach ($input['group_items'] ?? [] as &$item) {
             if (isset($item['product_id']) && is_string($item['product_id'])) {

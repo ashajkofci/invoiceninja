@@ -71,7 +71,7 @@ class TemplateService
 
     private ?Vendor $vendor = null;
 
-    private Invoice | Quote | Credit | PurchaseOrder | RecurringInvoice | Task | Project | Payment | Client $entity;
+    private Invoice|Quote|Credit|PurchaseOrder|RecurringInvoice|Task|Project|Payment|Client $entity;
 
     private Payment $payment;
 
@@ -110,7 +110,7 @@ class TemplateService
         $this->twig->addExtension(new \Twig\Extension\DebugExtension());
         $this->twig->addExtension(new MarkdownExtension());
 
-        $this->twig->addRuntimeLoader(new class () implements RuntimeLoaderInterface {
+        $this->twig->addRuntimeLoader(new class implements RuntimeLoaderInterface {
             public function load($class)
             {
                 if (MarkdownRuntime::class === $class) {
@@ -445,7 +445,7 @@ class TemplateService
         $html = htmlspecialchars_decode($html, ENT_QUOTES | ENT_HTML5);
         $html = str_ireplace(['<br>'], '<br/>', $html);
 
-        @$this->document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        @$this->document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 
         $this->save();
 
@@ -635,7 +635,7 @@ class TemplateService
                         'balance' => Number::formatMoney($invoice->balance, $invoice->client),
                         'status_id' => $invoice->status_id,
                         'status' => Invoice::stringStatus($invoice->status_id),
-                        'amount_raw' => $invoice->amount ,
+                        'amount_raw' => $invoice->amount,
                         'balance_raw' => $invoice->balance,
                         'number' => $invoice->number ?: '',
                         'discount' => $invoice->discount,
@@ -707,7 +707,7 @@ class TemplateService
      * @param  Vendor | Client $client_or_vendor
      * @return array
      */
-    public function padLineItems(array $items, Vendor | Client $client_or_vendor): array
+    public function padLineItems(array $items, Vendor|Client $client_or_vendor): array
     {
         return collect($items)->map(function ($item) use ($client_or_vendor) {
 
@@ -734,7 +734,7 @@ class TemplateService
             $item->product_cost = Number::formatMoney($item->product_cost_raw, $client_or_vendor);
             $item->task = strlen($item->task_id ?? '') > 1 ? $this->processInvoiceTask($item->task_id) : [];
 
-            return (array)$item;
+            return (array) $item;
 
         })->toArray();
     }
@@ -906,7 +906,7 @@ class TemplateService
                 'balance' => Number::formatMoney($quote->balance, $quote->client),
                 'status_id' => $quote->status_id,
                 'status' => Quote::stringStatus($quote->status_id),
-                'amount_raw' => $quote->amount ,
+                'amount_raw' => $quote->amount,
                 'balance_raw' => $quote->balance,
                 'number' => $quote->number ?: '',
                 'discount' => $quote->discount,
@@ -985,7 +985,7 @@ class TemplateService
                     return [
                         'amount' => Number::formatMoney($credit->amount, $credit->client),
                         'balance' => Number::formatMoney($credit->balance, $credit->client),
-                        'amount_raw' => $credit->amount ,
+                        'amount_raw' => $credit->amount,
                         'balance_raw' => $credit->balance,
                         'status_id' => $credit->status_id,
                         'status' => Credit::stringStatus($credit->status_id),
@@ -1095,7 +1095,7 @@ class TemplateService
             'shipping_address' => $entity->client->present()->shipping_address(),
             'locale' => substr($entity->client->locale(), 0, 2),
             'location' => $entity->location ? $entity->service()->location(false) : [],
-            ] : [];
+        ] : [];
     }
 
     private function getVendor($entity): array
@@ -1116,7 +1116,7 @@ class TemplateService
             'address' => $entity->vendor->present()->address(),
             'shipping_address' => $entity->vendor->present()->shipping_address(),
             'locale' => substr($entity->vendor->locale(), 0, 2),
-            ] : [];
+        ] : [];
     }
 
     private function processInvoiceTask(string $task_id): array
@@ -1305,14 +1305,14 @@ class TemplateService
                 ] : [],
                 'amount' => Number::formatMoney($purchase_order->amount, $purchase_order->vendor),
                 'balance' => Number::formatMoney($purchase_order->balance, $purchase_order->vendor),
-                'amount_raw' => (float)$purchase_order->amount ,
-                'balance_raw' => (float)$purchase_order->balance,
+                'amount_raw' => (float) $purchase_order->amount,
+                'balance_raw' => (float) $purchase_order->balance,
                 'client' => $this->getClient($purchase_order),
-                'status_id' => (string)($purchase_order->status_id ?: 1),
+                'status_id' => (string) ($purchase_order->status_id ?: 1),
                 'status' => PurchaseOrder::stringStatus($purchase_order->status_id ?? 1),
-                'is_deleted' => (bool)$purchase_order->is_deleted,
+                'is_deleted' => (bool) $purchase_order->is_deleted,
                 'number' => $purchase_order->number ?: '',
-                'discount' => (float)$purchase_order->discount,
+                'discount' => (float) $purchase_order->discount,
                 'po_number' => $purchase_order->po_number ?: '',
                 'date' => $purchase_order->date ? $this->translateDate($purchase_order->date, $purchase_order->vendor->date_format(), $purchase_order->vendor->locale()) : '',
                 'last_sent_date' => $purchase_order->last_sent_date ? $this->translateDate($purchase_order->last_sent_date, $purchase_order->vendor->date_format(), $purchase_order->vendor->locale()) : '',
@@ -1325,18 +1325,18 @@ class TemplateService
                 'terms' => $purchase_order->terms ?: '',
                 'public_notes' => $purchase_order->public_notes ?: '',
                 'private_notes' => $purchase_order->private_notes ?: '',
-                'uses_inclusive_taxes' => (bool)$purchase_order->uses_inclusive_taxes,
+                'uses_inclusive_taxes' => (bool) $purchase_order->uses_inclusive_taxes,
                 'tax_name1' => $purchase_order->tax_name1 ? $purchase_order->tax_name1 : '',
-                'tax_rate1' => (float)$purchase_order->tax_rate1,
+                'tax_rate1' => (float) $purchase_order->tax_rate1,
                 'tax_name2' => $purchase_order->tax_name2 ? $purchase_order->tax_name2 : '',
-                'tax_rate2' => (float)$purchase_order->tax_rate2,
+                'tax_rate2' => (float) $purchase_order->tax_rate2,
                 'tax_name3' => $purchase_order->tax_name3 ? $purchase_order->tax_name3 : '',
-                'tax_rate3' => (float)$purchase_order->tax_rate3,
-                'total_taxes_raw' => (float)$purchase_order->total_taxes,
+                'tax_rate3' => (float) $purchase_order->tax_rate3,
+                'total_taxes_raw' => (float) $purchase_order->total_taxes,
                 'total_taxes' => Number::formatMoney($purchase_order->total_taxes, $purchase_order->vendor),
-                'is_amount_discount' => (bool)($purchase_order->is_amount_discount ?: false),
+                'is_amount_discount' => (bool) ($purchase_order->is_amount_discount ?: false),
                 'footer' => $purchase_order->footer ?: '',
-                'partial' => (float)($purchase_order->partial ?: 0.0),
+                'partial' => (float) ($purchase_order->partial ?: 0.0),
                 'partial_due_date' => $purchase_order->partial_due_date ? $this->translateDate($purchase_order->partial_due_date, $purchase_order->vendor->date_format(), $purchase_order->vendor->locale()) : '',
                 'custom_value1' => (string)$purchase_order->custom_value1 ?: '',
                 'custom_value2' => (string)$purchase_order->custom_value2 ?: '',
@@ -1444,7 +1444,7 @@ class TemplateService
     private function parseStack(array $stack): self
     {
 
-        match($stack['stack']) {
+        match ($stack['stack']) {
             'entity-details' => $this->entityDetails(),
             'client-details' => $this->clientDetails($stack['labels'] == 'true'),
             'vendor-details' => $this->vendorDetails($stack['labels'] == 'true'),
@@ -1469,8 +1469,8 @@ class TemplateService
     {
         $var_set = $this->getVarSet();
 
-        $company_details =
-        collect($this->getSettings()->pdf_variables->company_details)
+        $company_details
+        = collect($this->getSettings()->pdf_variables->company_details)
             ->filter(function ($variable) use ($var_set) {
                 return isset($var_set['values'][$variable]) && !empty($var_set['values'][$variable]);
             })
@@ -1492,8 +1492,8 @@ class TemplateService
 
         $var_set = $this->getVarSet();
 
-        $company_address =
-        collect($this->getSettings()->pdf_variables->company_address)
+        $company_address
+        = collect($this->getSettings()->pdf_variables->company_address)
             ->filter(function ($variable) use ($var_set) {
                 return isset($var_set['values'][$variable]) && !empty($var_set['values'][$variable]);
             })
@@ -1537,8 +1537,8 @@ class TemplateService
             ['element' => 'p', 'content' => optional($this->client->shipping_country)->name, 'show_empty' => false],
         ];
 
-        $shipping_address =
-        collect($shipping_address)->filter(function ($address) {
+        $shipping_address
+        = collect($shipping_address)->filter(function ($address) {
             return isset($address['content']) && !empty($address['content']);
         })->toArray();
 
@@ -1557,8 +1557,8 @@ class TemplateService
     {
         $var_set = $this->getVarSet();
 
-        $client_details =
-        collect($this->getSettings()->pdf_variables->client_details)
+        $client_details
+        = collect($this->getSettings()->pdf_variables->client_details)
             ->filter(function ($variable) use ($var_set) {
                 return isset($var_set['values'][$variable]) && !empty($var_set['values'][$variable]);
             })
@@ -1623,8 +1623,8 @@ class TemplateService
         $entity_string_prop = "{$entity_string}_details";
         $var_set = $this->getVarSet();
 
-        $entity_details =
-        collect($this->getSettings()->pdf_variables->{$entity_string_prop})
+        $entity_details
+        = collect($this->getSettings()->pdf_variables->{$entity_string_prop})
             ->filter(function ($variable) use ($var_set) {
                 return isset($var_set['values'][$variable]) && !empty($var_set['values'][$variable]);
             })->toArray();
@@ -1681,8 +1681,8 @@ class TemplateService
 
         $var_set = $this->getVarSet();
 
-        $vendor_details =
-        collect($this->getSettings()->pdf_variables->vendor_details)
+        $vendor_details
+        = collect($this->getSettings()->pdf_variables->vendor_details)
             ->filter(function ($variable) use ($var_set) {
                 return isset($var_set['values'][$variable]) && !empty($var_set['values'][$variable]);
             })->when(!$include_labels, function ($collection) {
@@ -1776,7 +1776,7 @@ class TemplateService
 
         foreach ($children as $child) {
             $contains_html = false;
-            $child['content'] = $child['content'] ?? '';
+            $child['content'] ??= '';
 
             if (isset($child['is_empty']) && $child['is_empty'] === true) {
                 continue;

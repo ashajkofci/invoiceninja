@@ -45,9 +45,7 @@ class PdfMock
 
     private PdfService $pdf_service;
 
-    public function __construct(public array $request, public Company $company)
-    {
-    }
+    public function __construct(public array $request, public Company $company) {}
 
     public function setPdfService(): self
     {
@@ -210,8 +208,8 @@ class PdfMock
         match ($this->request['settings_type'] ?? '') {
             'group' => $settings = ClientSettings::buildClientSettings($this->company->settings, $this->request['settings']),
             'client' => $settings = ClientSettings::buildClientSettings($this->company->settings, $this->request['settings']),
-            'company' => $settings = (object)$this->request['settings'],
-            default => $settings = (object)$this->company->settings,
+            'company' => $settings = (object) $this->request['settings'],
+            default => $settings = (object) $this->company->settings,
         };
 
         $settings = CompanySettings::setProperties($settings);
@@ -247,7 +245,7 @@ class PdfMock
      */
     public function getStubVariables(): array
     {
-        $entity_pattern = $this->entity_string.'_number_pattern';
+        $entity_pattern = $this->entity_string . '_number_pattern';
         $entity_number = '0029';
 
         if (!empty($this->settings->{$entity_pattern})) {
@@ -603,9 +601,9 @@ class PdfMock
 }
 
 
-private function mockTranslatedLabels()
-{
-    return [
+    private function mockTranslatedLabels()
+    {
+        return [
             '$show_shipping_address_visibility_label' => ctrans('texts.shipping_address'),
             '$client.shipping_location_name_label' => ctrans('texts.name'),
             '$client.shipping_postal_code_label' => ctrans('texts.shipping_postal_code'),
@@ -1123,17 +1121,17 @@ private function mockTranslatedLabels()
 <![endif]-->
 </div>
         ',
-          '$status_logo' => ' ',
-          '$partial_due' => '$0.00',
-          '$balance_due' => '$10,256.40',
-          '$outstanding' => '$10,256.40',
-          '$payment_due' => '&nbsp;',
-          '$postal_city' => '06270-5526 Jameyhaven',
-          '$vendor_name' => 'Claudie Nikolaus MD',
-          '$vendor.name' => 'Claudie Nikolaus MD',
-          '$vendor.city' => 'Jameyhaven',
-          '$page_layout' => 'portrait',
-          '$viewButton' => '
+            '$status_logo' => ' ',
+            '$partial_due' => '$0.00',
+            '$balance_due' => '$10,256.40',
+            '$outstanding' => '$10,256.40',
+            '$payment_due' => '&nbsp;',
+            '$postal_city' => '06270-5526 Jameyhaven',
+            '$vendor_name' => 'Claudie Nikolaus MD',
+            '$vendor.name' => 'Claudie Nikolaus MD',
+            '$vendor.city' => 'Jameyhaven',
+            '$page_layout' => 'portrait',
+            '$viewButton' => '
 <div>
 <!--[if (gte mso 9)|(IE)]>
 <table align="center" cellspacing="0" cellpadding="0" style="width: 600px;">
@@ -1157,14 +1155,14 @@ private function mockTranslatedLabels()
 <![endif]-->
 </div>
         ',
-          '$amount_due' => '$10,256.40',
-          '$amount_raw' => '10256.40',
-          '$vat_number' => 'At qui autem iusto et.',
-          '$portal_url' => 'http://ninja.test:8000/vendor/',
-          '$reference' => '',
-          '$po_number' => null,
-          '$statement' => '',
-          '$view_link' => '
+            '$amount_due' => '$10,256.40',
+            '$amount_raw' => '10256.40',
+            '$vat_number' => 'At qui autem iusto et.',
+            '$portal_url' => 'http://ninja.test:8000/vendor/',
+            '$reference' => '',
+            '$po_number' => null,
+            '$statement' => '',
+            '$view_link' => '
 <div>
 <!--[if (gte mso 9)|(IE)]>
 <table align="center" cellspacing="0" cellpadding="0" style="width: 600px;">
@@ -1188,18 +1186,18 @@ private function mockTranslatedLabels()
 <![endif]-->
 </div>
         ',
-          '$signature' => '&nbsp;',
-          '$font_size' => '16px',
-          '$page_size' => 'A4',
-          '$country_2' => 'AF',
-          '$firstName' => 'Geo',
-          '$id_number' => 'Libero debitis.',
-          '$user.name' => 'Mr. Louvenia Armstrong Prof. Reyes Anderson',
-          '$font_name' => 'Roboto',
-          '$auto_bill' => 'This invoice will automatically be billed to your credit card on file on the due date.',
-          '$poNumber' => null,
-          '$payments' => '',
-          '$viewLink' => '
+            '$signature' => '&nbsp;',
+            '$font_size' => '16px',
+            '$page_size' => 'A4',
+            '$country_2' => 'AF',
+            '$firstName' => 'Geo',
+            '$id_number' => 'Libero debitis.',
+            '$user.name' => 'Mr. Louvenia Armstrong Prof. Reyes Anderson',
+            '$font_name' => 'Roboto',
+            '$auto_bill' => 'This invoice will automatically be billed to your credit card on file on the due date.',
+            '$poNumber' => null,
+            '$payments' => '',
+            '$viewLink' => '
 <div>
 <!--[if (gte mso 9)|(IE)]>
 <table align="center" cellspacing="0" cellpadding="0" style="width: 600px;">
@@ -1223,70 +1221,70 @@ private function mockTranslatedLabels()
 <![endif]-->
 </div>
         ',
-          '$subtotal' => '$9,768.00',
-          '$company1' => '&nbsp;',
-          '$company2' => '&nbsp;',
-          '$company3' => '&nbsp;',
-          '$company4' => '&nbsp;',
-          '$due_date' => '&nbsp;',
-          '$discount' => 0.0,
-          '$address1' => '589',
-          '$address2' => '761 Odessa Centers Suite 673',
-          '$autoBill' => 'This invoice will automatically be billed to your credit card on file on the due date.',
-          '$view_url' => 'http://ninja.test:8000/vendor/purchase_order/OwH1Bkl0AP3EBQxJpGvEsU7YbTk5durD',
-          '$font_url' => 'https://fonts.googleapis.com/css2?family=Roboto&display=swap',
-          '$details' => '',
-          '$balance' => '$0.00',
-          '$partial' => '$0.00',
-          '$custom1' => '&nbsp;',
-          '$custom2' => '&nbsp;',
-          '$custom3' => '&nbsp;',
-          '$custom4' => '&nbsp;',
-          '$dueDate' => '&nbsp;',
-          '$country' => 'United States',
-          '$vendor3' => 'Ea quia tempore.',
-          '$contact' => 'Geo Maggio',
-          '$account' => 'Mrs. Kristina Powlowski',
-          '$vendor1' => 'Necessitatibus aut.',
-          '$vendor4' => 'Nobis aut harum.',
-          '$vendor2' => 'Sit fuga quas sint.',
-          '$website' => 'http://abernathy.com/consequatur-at-beatae-nesciunt',
-          '$app_url' => 'http://ninja.test:8000',
-          '$footer' => '',
-          '$entity' => '',
-          '$thanks' => '',
-          '$amount' => '$10,256.40',
-          '$method' => '&nbsp;',
-          '$vendor' => 'Claudie Nikolaus MD',
-          '$number' => 'Live Preview #790',
-          '$email' => '',
-          '$terms' => '',
-          '$notes' => null,
-          '$tax_rate1' => '',
-          '$tax_rate2' => '',
-          '$tax_rate3' => '',
-          '$refund' => 'Refund',
-          '$refunded' => 'Refunded',
-          '$total' => '$10,256.40',
-          '$taxes' => '$488.40',
-          '$phone' => '&nbsp;',
-          '$from' => '',
-          '$item' => '',
-          '$date' => '14/Mar/2023',
-          '$tax' => '',
-          '$dir' => 'ltr',
-          '$net' => 'Net',
-          '$to' => '',
-          '$amount_paid' => '',
-          '$receipt' => '',
-          '$ship_to' => '',
-          '$delivery_note_label' => '',
-          '$quantity_label' => '',
-          '$order_number_label' => '',
-          '$term_days' => '14',
+            '$subtotal' => '$9,768.00',
+            '$company1' => '&nbsp;',
+            '$company2' => '&nbsp;',
+            '$company3' => '&nbsp;',
+            '$company4' => '&nbsp;',
+            '$due_date' => '&nbsp;',
+            '$discount' => 0.0,
+            '$address1' => '589',
+            '$address2' => '761 Odessa Centers Suite 673',
+            '$autoBill' => 'This invoice will automatically be billed to your credit card on file on the due date.',
+            '$view_url' => 'http://ninja.test:8000/vendor/purchase_order/OwH1Bkl0AP3EBQxJpGvEsU7YbTk5durD',
+            '$font_url' => 'https://fonts.googleapis.com/css2?family=Roboto&display=swap',
+            '$details' => '',
+            '$balance' => '$0.00',
+            '$partial' => '$0.00',
+            '$custom1' => '&nbsp;',
+            '$custom2' => '&nbsp;',
+            '$custom3' => '&nbsp;',
+            '$custom4' => '&nbsp;',
+            '$dueDate' => '&nbsp;',
+            '$country' => 'United States',
+            '$vendor3' => 'Ea quia tempore.',
+            '$contact' => 'Geo Maggio',
+            '$account' => 'Mrs. Kristina Powlowski',
+            '$vendor1' => 'Necessitatibus aut.',
+            '$vendor4' => 'Nobis aut harum.',
+            '$vendor2' => 'Sit fuga quas sint.',
+            '$website' => 'http://abernathy.com/consequatur-at-beatae-nesciunt',
+            '$app_url' => 'http://ninja.test:8000',
+            '$footer' => '',
+            '$entity' => '',
+            '$thanks' => '',
+            '$amount' => '$10,256.40',
+            '$method' => '&nbsp;',
+            '$vendor' => 'Claudie Nikolaus MD',
+            '$number' => 'Live Preview #790',
+            '$email' => '',
+            '$terms' => '',
+            '$notes' => null,
+            '$tax_rate1' => '',
+            '$tax_rate2' => '',
+            '$tax_rate3' => '',
+            '$refund' => 'Refund',
+            '$refunded' => 'Refunded',
+            '$total' => '$10,256.40',
+            '$taxes' => '$488.40',
+            '$phone' => '&nbsp;',
+            '$from' => '',
+            '$item' => '',
+            '$date' => '14/Mar/2023',
+            '$tax' => '',
+            '$dir' => 'ltr',
+            '$net' => 'Net',
+            '$to' => '',
+            '$amount_paid' => '',
+            '$receipt' => '',
+            '$ship_to' => '',
+            '$delivery_note_label' => '',
+            '$quantity_label' => '',
+            '$order_number_label' => '',
+            '$term_days' => '14',
         ],
-        'labels' => $this->vendorLabels(),
-];
+            'labels' => $this->vendorLabels(),
+        ];
     }
 
     private function vendorLabels()

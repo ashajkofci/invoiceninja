@@ -272,11 +272,11 @@ class Invoice extends BaseModel
         App::setLocale($locale);
 
         return [
-            'id' => (string)$this->company->db.":".$this->id,
-            'name' => ctrans('texts.invoice') . " " . $this->number . " | " . $this->client->present()->name() .  ' | ' . Number::formatMoney($this->amount, $this->company) . ' | ' . $this->translateDate($this->date, $this->company->date_format(), $locale),
+            'id' => (string) $this->company->db . ":" . $this->id,
+            'name' => ctrans('texts.invoice') . " " . $this->number . " | " . $this->client->present()->name() . ' | ' . Number::formatMoney($this->amount, $this->company) . ' | ' . $this->translateDate($this->date, $this->company->date_format(), $locale),
             'hashed_id' => $this->hashed_id,
-            'number' => (string)$this->number,
-            'is_deleted' => (bool)$this->is_deleted,
+            'number' => (string) $this->number,
+            'is_deleted' => (bool) $this->is_deleted,
             'amount' => (float) $this->amount,
             'balance' => (float) $this->balance,
             'due_date' => $this->due_date,
@@ -297,7 +297,7 @@ class Invoice extends BaseModel
 
     public function getScoutKey()
     {
-        return (string)$this->company->db.":".$this->id;
+        return (string) $this->company->db . ":" . $this->id;
     }
 
     public function getEntityType()
@@ -371,7 +371,7 @@ class Invoice extends BaseModel
     public function transaction_events(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransactionEvent::class);
-    }    
+    }
 
     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
@@ -493,7 +493,7 @@ class Invoice extends BaseModel
 
     public function getStatusAttribute()
     {
-        
+
         $due_date = $this->due_date ? Carbon::parse($this->due_date) : false;
         $partial_due_date = $this->partial_due_date ? Carbon::parse($this->partial_due_date) : false;
 
@@ -558,23 +558,23 @@ class Invoice extends BaseModel
     {
         switch ($status) {
             case self::STATUS_DRAFT:
-                return '<h5><span class="badge badge-light">'.ctrans('texts.draft').'</span></h5>';
+                return '<h5><span class="badge badge-light">' . ctrans('texts.draft') . '</span></h5>';
             case self::STATUS_SENT:
-                return '<h5><span class="badge badge-primary">'.ctrans('texts.sent').'</span></h5>';
+                return '<h5><span class="badge badge-primary">' . ctrans('texts.sent') . '</span></h5>';
             case self::STATUS_PARTIAL:
-                return '<h5><span class="badge badge-primary">'.ctrans('texts.partial').'</span></h5>';
+                return '<h5><span class="badge badge-primary">' . ctrans('texts.partial') . '</span></h5>';
             case self::STATUS_PAID:
-                return '<h5><span class="badge badge-success">'.ctrans('texts.paid').'</span></h5>';
+                return '<h5><span class="badge badge-success">' . ctrans('texts.paid') . '</span></h5>';
             case self::STATUS_CANCELLED:
-                return '<h5><span class="badge badge-secondary">'.ctrans('texts.cancelled').'</span></h5>';
+                return '<h5><span class="badge badge-secondary">' . ctrans('texts.cancelled') . '</span></h5>';
             case self::STATUS_OVERDUE:
-                return '<h5><span class="badge badge-danger">'.ctrans('texts.overdue').'</span></h5>';
+                return '<h5><span class="badge badge-danger">' . ctrans('texts.overdue') . '</span></h5>';
             case self::STATUS_UNPAID:
-                return '<h5><span class="badge badge-warning text-white">'.ctrans('texts.unpaid').'</span></h5>';
+                return '<h5><span class="badge badge-warning text-white">' . ctrans('texts.unpaid') . '</span></h5>';
             case self::STATUS_REVERSED:
-                return '<h5><span class="badge badge-info">'.ctrans('texts.reversed').'</span></h5>';
+                return '<h5><span class="badge badge-info">' . ctrans('texts.reversed') . '</span></h5>';
             default:
-                return '<h5><span class="badge badge-primary">'.ctrans('texts.sent').'</span></h5>';
+                return '<h5><span class="badge badge-primary">' . ctrans('texts.sent') . '</span></h5>';
 
         }
     }
@@ -608,7 +608,7 @@ class Invoice extends BaseModel
      *
      * @return InvoiceSumInclusive | InvoiceSum The invoice calculator object getters
      */
-    public function calc(): InvoiceSumInclusive | InvoiceSum
+    public function calc(): InvoiceSumInclusive|InvoiceSum
     {
         $invoice_calc = null;
 
@@ -713,7 +713,7 @@ class Invoice extends BaseModel
                 break;
         }
     }
-    
+
     public function expense_documents()
     {
         $line_items = $this->line_items;
@@ -761,7 +761,7 @@ class Invoice extends BaseModel
     {
         $tax_type  = '';
 
-        match(intval($id)) {
+        match (intval($id)) {
             Product::PRODUCT_TYPE_PHYSICAL => $tax_type = ctrans('texts.physical_goods'),
             Product::PRODUCT_TYPE_SERVICE => $tax_type = ctrans('texts.services'),
             Product::PRODUCT_TYPE_DIGITAL => $tax_type = ctrans('texts.digital_products'),
@@ -799,8 +799,8 @@ class Invoice extends BaseModel
         $reminder_schedule = '';
         $settings = $this->client->getMergedSettings();
 
-        $send_email_enabled =  ctrans('texts.send_email') . " " .ctrans('texts.enabled');
-        $send_email_disabled =  ctrans('texts.send_email') . " " .ctrans('texts.disabled');
+        $send_email_enabled =  ctrans('texts.send_email') . " " . ctrans('texts.enabled');
+        $send_email_disabled =  ctrans('texts.send_email') . " " . ctrans('texts.disabled');
 
         $sends_email_1 = $settings->enable_reminder1 ? $send_email_enabled : $send_email_disabled;
         $days_1 = $settings->num_days_reminder1 . " " . ctrans('texts.days');
@@ -822,25 +822,25 @@ class Invoice extends BaseModel
         $label_endless = ctrans('texts.reminder_endless');
 
         if ($schedule_1 == ctrans('texts.disabled') || $settings->schedule_reminder1 == 'disabled' || $settings->schedule_reminder1 == '') {
-            $reminder_schedule .= "{$label_1}: " . ctrans('texts.disabled') ."<br>";
+            $reminder_schedule .= "{$label_1}: " . ctrans('texts.disabled') . "<br>";
         } else {
             $reminder_schedule .= "{$label_1}: {$days_1} {$schedule_1} [{$sends_email_1}]<br>";
         }
 
         if ($schedule_2 == ctrans('texts.disabled') || $settings->schedule_reminder2 == 'disabled' || $settings->schedule_reminder2 == '') {
-            $reminder_schedule .= "{$label_2}: " . ctrans('texts.disabled') ."<br>";
+            $reminder_schedule .= "{$label_2}: " . ctrans('texts.disabled') . "<br>";
         } else {
             $reminder_schedule .= "{$label_2}: {$days_2} {$schedule_2} [{$sends_email_2}]<br>";
         }
 
         if ($schedule_3 == ctrans('texts.disabled') || $settings->schedule_reminder3 == 'disabled' || $settings->schedule_reminder3 == '') {
-            $reminder_schedule .= "{$label_3}: " . ctrans('texts.disabled') ."<br>";
+            $reminder_schedule .= "{$label_3}: " . ctrans('texts.disabled') . "<br>";
         } else {
             $reminder_schedule .= "{$label_3}: {$days_3} {$schedule_3} [{$sends_email_3}]<br>";
         }
 
         if ($sends_email_endless == ctrans('texts.disabled') || $settings->endless_reminder_frequency_id == '0' || $settings->endless_reminder_frequency_id == '') {
-            $reminder_schedule .= "{$label_endless}: " . ctrans('texts.disabled') ."<br>";
+            $reminder_schedule .= "{$label_endless}: " . ctrans('texts.disabled') . "<br>";
         } else {
             $reminder_schedule .= "{$label_endless}: {$days_endless} [{$sends_email_endless}]<br>";
         }
@@ -849,46 +849,45 @@ class Invoice extends BaseModel
         return $reminder_schedule;
     }
 
-    public function paymentSchedule(bool $formatted = false): mixed 
+    public function paymentSchedule(bool $formatted = false): mixed
     {
 
         $schedule = \App\Models\Scheduler::where('company_id', $this->company_id)
-                            ->where('template', 'payment_schedule')                           
+                            ->where('template', 'payment_schedule')
                             ->where('parameters->invoice_id', $this->hashed_id)
                             ->first();
 
         if (! $schedule) {
 
-            if($formatted){
+            if ($formatted) {
                 return '';
-            }
-            else{
+            } else {
                 return [];
             }
         }
 
-        if(!$formatted){
+        if (!$formatted) {
             return collect($schedule->parameters['schedule'])->map(function ($item) use ($schedule) {
                 return [
                     'date' => $this->formatDate($item['date'], $this->client->date_format()),
-                    'amount' => $item['is_amount'] ? \App\Utils\Number::formatMoney($item['amount'], $this->client) : $item['amount'] ." %",
+                    'amount' => $item['is_amount'] ? \App\Utils\Number::formatMoney($item['amount'], $this->client) : $item['amount'] . " %",
                     'auto_bill' => $schedule->parameters['auto_bill'],
                 ];
             })->toArray();
         }
 
-        
+
         $formatted_string = "<div id=\"payment-schedule\">";
 
-        $formatted_string .= "<p><span class=\"payment-schedule-title\"><b>".ctrans('texts.payment_schedule')."</b></span></p>";
+        $formatted_string .= "<p><span class=\"payment-schedule-title\"><b>" . ctrans('texts.payment_schedule') . "</b></span></p>";
 
-        foreach($schedule->parameters['schedule'] as $key => $item){
-            $amount = $item['is_amount'] ? $item['amount'] : round($this->amount * ($item['amount']/100),2);
+        foreach ($schedule->parameters['schedule'] as $key => $item) {
+            $amount = $item['is_amount'] ? $item['amount'] : round($this->amount * ($item['amount'] / 100), 2);
             $amount = \App\Utils\Number::formatMoney($amount, $this->client);
 
-            $schedule_text = ctrans('texts.payment_schedule_table', ['key' => $key+1, 'date' => $this->formatDate($item['date'], $this->client->date_format()), 'amount' => $amount]);
+            $schedule_text = ctrans('texts.payment_schedule_table', ['key' => $key + 1, 'date' => $this->formatDate($item['date'], $this->client->date_format()), 'amount' => $amount]);
 
-            $formatted_string .= "<p><span class=\"payment-schedule\">".$schedule_text."</span></p>";
+            $formatted_string .= "<p><span class=\"payment-schedule\">" . $schedule_text . "</span></p>";
         }
 
         $formatted_string .= "</div>";
@@ -900,45 +899,46 @@ class Invoice extends BaseModel
     public function paymentScheduleInterval(): string
     {
         $schedule = \App\Models\Scheduler::where('company_id', $this->company_id)
-                            ->where('template', 'payment_schedule')                           
+                            ->where('template', 'payment_schedule')
                             ->where('parameters->invoice_id', $this->hashed_id)
                             ->first();
 
-        if(!$schedule)
+        if (!$schedule) {
             return '';
+        }
 
         $schedule_array = $schedule->parameters['schedule'] ?? [];
 
         $index = 0;
 
-        foreach($schedule_array as $key => $item){
-            if($date = Carbon::parse($item['date'])->eq(Carbon::parse($schedule->next_run_client))){
+        foreach ($schedule_array as $key => $item) {
+            if ($date = Carbon::parse($item['date'])->eq(Carbon::parse($schedule->next_run_client))) {
                 $index = $key;
             }
         }
 
-        $amount = $schedule_array[$index]['is_amount'] ? \App\Utils\Number::formatMoney($schedule_array[$index]['amount'], $this->client) : \App\Utils\Number::formatMoney(($schedule_array[$index]['amount']/100)*$this->amount, $this->client);
+        $amount = $schedule_array[$index]['is_amount'] ? \App\Utils\Number::formatMoney($schedule_array[$index]['amount'], $this->client) : \App\Utils\Number::formatMoney(($schedule_array[$index]['amount'] / 100) * $this->amount, $this->client);
 
-        return ctrans('texts.payment_schedule_interval', ['index' => $index+1, 'total' => count($schedule_array), 'amount' => $amount]);
+        return ctrans('texts.payment_schedule_interval', ['index' => $index + 1, 'total' => count($schedule_array), 'amount' => $amount]);
     }
 
     public function hasSentAeat(): bool
     {
         return $this->backup->guid != "";
     }
-    
+
     /**
      * verifactuEnabled
      *
      * Helper to determine whether the invoice / client combination falls under the Verifactu rules.
-     * 
+     *
      * @return bool
      */
     public function verifactuEnabled(): bool
     {
         return once(function () {
-            $client_is_verifactu = in_array($this->client->country->iso_3166_2, (new \App\DataMapper\Tax\BaseRule())->eu_country_codes) &&
-            (strlen($this->client->vat_number ?? '') > 0 || strlen($this->client->id_number ?? '') > 0);
+            $client_is_verifactu = in_array($this->client->country->iso_3166_2, (new \App\DataMapper\Tax\BaseRule())->eu_country_codes)
+            && (strlen($this->client->vat_number ?? '') > 0 || strlen($this->client->id_number ?? '') > 0);
             return $this->company->verifactuEnabled() && $client_is_verifactu;
         });
     }

@@ -74,7 +74,7 @@ class RecurringInvoiceToInvoiceFactory
         $invoice->e_invoice = self::transformEInvoice($recurring_invoice);
         $invoice->vendor_id = $recurring_invoice->vendor_id;
         $invoice->location_id = $recurring_invoice->location_id;
-        
+
         return $invoice;
     }
 
