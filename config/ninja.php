@@ -252,7 +252,7 @@ return [
         'private_key' => env('NINJA_PRIVATE_KEY', false),
     ],
     'upload_extensions' => env('ADDITIONAL_UPLOAD_EXTENSIONS', ''),
-    'storecove_api_key' => env('STORECOVE_API_KEY', false), 
+    'storecove_api_key' => env('STORECOVE_API_KEY', false),
     'storecove_email_catchall' => env('STORECOVE_CATCHALL_EMAIL',false),
     'pdf_page_numbering_x_alignment' => env('PDF_PAGE_NUMBER_X', 0),
     'pdf_page_numbering_y_alignment' => env('PDF_PAGE_NUMBER_Y', -6),
@@ -267,5 +267,5 @@ return [
     'disable_purify_html' => env('DISABLE_PURIFY_HTML', false),
     'zugferd_version_two' => env('ZUGFERD_VERSION_TWO', true),
     'chart_service_url' => env('CHART_SERVICE_URL', false),
-    'docuninja_api_url' => env('DOCUNINJA_API_URL', false),
+    'docuninja_api_url' => env('DOCUNINJA_API_URL', null),
 ];
