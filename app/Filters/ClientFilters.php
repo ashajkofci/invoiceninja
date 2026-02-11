@@ -188,7 +188,9 @@ class ClientFilters extends QueryFilters
         if ($sort_col[0] == 'name') {
             // Use a raw subquery in the ORDER BY instead of adding it to SELECT
             // This avoids conflicts with the Excludable trait
-            return $this->builder->orderByRaw("
+            
+            return $this->builder->orderByRaw(
+                "
                 COALESCE(
                     NULLIF(clients.name, ''), 
                     (
@@ -201,6 +203,7 @@ class ClientFilters extends QueryFilters
                 ) " . $dir
             );
         }
+
 
         if($sort_col[0] == 'contacts'){
             return $this->builder->orderByRaw("

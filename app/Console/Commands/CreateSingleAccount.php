@@ -569,8 +569,7 @@ class CreateSingleAccount extends Command
             $sub->save();
 
         }
-
-        
+       
 
         $sub = SubscriptionFactory::create($company->id, $user->id);
         $sub->id = 66;

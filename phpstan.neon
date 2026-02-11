@@ -21,7 +21,8 @@ parameters:
             - 'app/Http/Middleware/ThrottleRequestsWithPredis.php'
             - 'app/Utils/Traits/*'
             - 'Modules/Accounting/*'
-            - 'tests/'
+            - 'tests/*'
+            - '~/.cursor/*'
     universalObjectCratesClasses:
         - App\DataMapper\Tax\RuleInterface
         - App\DataMapper\FeesAndLimits

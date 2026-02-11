@@ -1,6 +1,24 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { existsSync } from 'fs';
+import { resolve } from 'path';
+
+// Check if DocuNinja builder is available
+const docuNinjaPath = resolve(__dirname, 'node_modules/@docuninja/builder2.0/dist/builder.iife.js');
+const hasDocuNinja = existsSync(docuNinjaPath);
+
+// Conditionally add DocuNinja static copy targets
+const staticCopyTargets = hasDocuNinja ? [
+    {
+        src: 'node_modules/@docuninja/builder2.0/dist/builder2.0.standalone.css',
+        dest: 'dist/builder2.0.standalone.css',
+    },
+    {
+        src: 'node_modules/@docuninja/builder2.0/dist/builder.iife.js',
+        dest: 'dist/builder.iife.js',
+    },
+] : [];
 
 export default defineConfig({
     plugins: [
@@ -62,26 +80,10 @@ export default defineConfig({
         ]),
         viteStaticCopy({
             targets: [
-                {
-                    src: 'node_modules/card-js/card-js.min.js',
-                    dest: 'public/js/card-js.min.js',
-                },
-                {
-                    src: 'node_modules/card-js/card-js.min.css',
-                    dest: 'public/css/card-js.min.css',
-                },
-                {
-                    src: 'node_modules/clipboard/dist/clipboard.min.js',
-                    dest: 'public/vendor/clipboard.min.js',
-                },
-                {
-                    src: 'node_modules/@docuninja/builder2.0/dist/builder2.0.standalone.css',
-                    dest: 'dist/builder2.0.standalone.css',
-                },
-                {
-                    src: 'node_modules/@docuninja/builder2.0/dist/builder.iife.js',
-                    dest: 'dist/builder.iife.js',
-                },
+                { src: 'node_modules/card-js/card-js.min.js', dest: 'public/js/card-js.min.js' },
+                { src: 'node_modules/card-js/card-js.min.css', dest: 'public/css/card-js.min.css' },
+                { src: 'node_modules/clipboard/dist/clipboard.min.js', dest: 'public/vendor/clipboard.min.js' },
+                ...staticCopyTargets,
             ],
         }),
     ],

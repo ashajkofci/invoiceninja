@@ -1128,8 +1128,7 @@ class Company extends BaseModel
             return $direction === 'push' || $direction === 'bidirectional';
         });
     }
-
-
+    
     public function docuninjaActive(): bool
     {
         return $this->enable_modules && $this->account->hasFeature(\App\Models\Account::FEATURE_INVOICE_SETTINGS);
