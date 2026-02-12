@@ -5998,6 +5998,7 @@ $lang = array(
     'document_deleted' => 'Document Deleted',
     'sign_now' => 'Sign Now',
     'signed_document' => 'Signed Document',
+    'activity_164' => 'QuickBooks sync failed. :notes',
 );
 
 return $lang;
