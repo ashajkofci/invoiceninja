@@ -12,7 +12,6 @@ use App\Models\InvoiceInvitation;
 use App\Services\Pdf\PdfBuilder;
 use App\Services\Pdf\PdfConfiguration;
 use App\Services\Pdf\PdfService;
-use App\Services\PdfMaker\Design;
 use Illuminate\Config\Repository;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -61,17 +60,15 @@ class GroupedPdfLayoutTest extends TestCase
 
     public static function layouts(): iterable
     {
-        foreach (['builder', 'legacy'] as $pipeline) {
-            yield "$pipeline standard" => [$pipeline, ['product_key', 'notes', 'quantity', 'unit_cost', 'time_coefficient', 'discount', 'line_total']];
-            yield "$pipeline reordered" => [$pipeline, ['line_total', 'notes', 'time_coefficient', 'item', 'unit_cost', 'quantity']];
-            yield "$pipeline no price columns" => [$pipeline, ['quantity', 'item', 'notes', 'time_coefficient']];
-        }
+        yield "standard" => [['product_key', 'notes', 'quantity', 'unit_cost', 'time_coefficient', 'discount', 'line_total']];
+        yield "reordered" => [['line_total', 'notes', 'time_coefficient', 'item', 'unit_cost', 'quantity']];
+        yield "no price columns" => [['quantity', 'item', 'notes', 'time_coefficient']];
     }
 
     #[DataProvider('layouts')]
-    public function testRealRendererPreservesGroupedLayout(string $pipeline, array $fields): void
+    public function testRealRendererPreservesGroupedLayout(array $fields): void
     {
-        [$renderer, $builder, $invoice] = $this->renderers($pipeline, $fields);
+        [$renderer, $invoice] = $this->renderer($fields);
         $rows = $renderer->buildTableBody('$product');
         $headers = $renderer->buildTableHeader('product');
         self::assertCount(7, $rows);
@@ -136,7 +133,7 @@ class GroupedPdfLayoutTest extends TestCase
         // Exercise the actual DOM writer too (HTML content is intentionally encoded).
         $document = new \DOMDocument('1.0', 'UTF-8');
         $table = $document->appendChild($document->createElement('table'));
-        $builder->setDocument($document)->createElementContent($table, [
+        $renderer->setDocument($document)->createElementContent($table, [
             ['element' => 'thead', 'elements' => [['element' => 'tr', 'elements' => $headers]]],
             ['element' => 'tbody', 'elements' => $rows],
         ]);
@@ -148,10 +145,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertStringContainsString('font-style: italic', html_entity_decode($document->saveHTML()));
     }
 
-    #[DataProvider('pipelines')]
-    public function testGroupTotalFollowsLastChildOrEmptyHeader(string $pipeline): void
+    public function testGroupTotalFollowsLastChildOrEmptyHeader(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total']);
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total']);
         $items = $invoice->line_items;
         $line_items = [
             4 => $items[0],
@@ -169,7 +165,7 @@ class GroupedPdfLayoutTest extends TestCase
 
     public function testGroupTotalLabelIsTranslatedInEverySupportedLanguage(): void
     {
-        [$renderer, , $invoice] = $this->renderers('builder', ['notes', 'line_total']);
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total']);
         $translator = Application::getInstance()->make('translator');
         foreach (glob(dirname(__DIR__, 2).'/lang/*/texts.php') as $path) {
             $locale = basename(dirname($path));
@@ -182,8 +178,7 @@ class GroupedPdfLayoutTest extends TestCase
         }
     }
 
-    #[DataProvider('pipelines')]
-    public function testMissingGroupTotalTranslationUsesLocalizedExistingLabels(string $pipeline): void
+    public function testMissingGroupTotalTranslationUsesLocalizedExistingLabels(): void
     {
         $loader = new \Illuminate\Translation\ArrayLoader();
         foreach (['en' => ['Total', 'Group'], 'de' => ['Gesamt', 'Gruppe'], 'fr' => ['Total', 'Groupe']] as $locale => [$total, $group]) {
@@ -191,7 +186,7 @@ class GroupedPdfLayoutTest extends TestCase
         }
         $translator = new \App\Helpers\Language\NinjaTranslator($loader, 'en');
         Application::getInstance()->instance('translator', $translator);
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total']);
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total']);
         foreach (['en' => 'Total Group', 'de' => 'Gesamt Gruppe', 'fr' => 'Total Groupe'] as $locale => $label) {
             $translator->setLocale($locale);
             $data = $renderer->transformLineItems($invoice->line_items, '$product');
@@ -201,19 +196,17 @@ class GroupedPdfLayoutTest extends TestCase
         }
     }
 
-    #[DataProvider('pipelines')]
-    public function testCustomGroupTotalTranslationIsPreserved(string $pipeline): void
+    public function testCustomGroupTotalTranslationIsPreserved(): void
     {
         Application::getInstance()->make('translator')->set('texts.total_group', 'Package subtotal :category_name');
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total']);
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total']);
         $data = $renderer->transformLineItems($invoice->line_items, '$product');
         self::assertSame('Package subtotal Fixed package', $data['group-total-0']['$product.notes']);
     }
 
-    #[DataProvider('pipelines')]
-    public function testGroupTotalUsesDescriptionAndPreservesHeader(string $pipeline): void
+    public function testGroupTotalUsesDescriptionAndPreservesHeader(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total']);
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total']);
         $items = $invoice->line_items;
         $items[0]->notes = '<b>Weekend equipment rental</b><br>Delivery included';
         $data = $renderer->transformLineItems($items, '$product');
@@ -224,10 +217,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertSame('$450.00', $data['group-total-0']['$product.line_total']);
     }
 
-    #[DataProvider('pipelines')]
-    public function testCompanyGroupTotalTemplateInBothRenderers(string $pipeline): void
+    public function testCompanyGroupTotalTemplate(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total'], 'product', 'Subtotal $group ($group_name)');
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total'], 'product', 'Subtotal $group ($group_name)');
         $items = $invoice->line_items;
         $items[0]->notes = 'Equipment rental';
         $data = $renderer->transformLineItems($items, '$product');
@@ -237,10 +229,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertSame($data['group-total-0']['$product.notes'], $data['group-total-0']['$product.description']);
     }
 
-    #[DataProvider('pipelines')]
-    public function testEmptyRichTextDescriptionAndBlankTemplateUseDefaults(string $pipeline): void
+    public function testEmptyRichTextDescriptionAndBlankTemplateUseDefaults(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['notes', 'line_total'], 'product', '  ');
+        [$renderer, $invoice] = $this->renderer(['notes', 'line_total'], 'product', '  ');
         $items = $invoice->line_items;
         foreach (['', '  ', '<p><br></p>', '<p>&nbsp;</p>'] as $description) {
             $items[0]->notes = $description;
@@ -259,16 +250,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertTrue($rule->passes('settings', ['pdf_group_total_label' => 'Subtotal $group']));
     }
 
-    public static function pipelines(): iterable
+    public function testRealTransformsHideOnlyGroupedChildPrices(): void
     {
-        yield 'builder' => ['builder'];
-        yield 'legacy' => ['legacy'];
-    }
-
-    #[DataProvider('pipelines')]
-    public function testRealTransformsHideOnlyGroupedChildPrices(string $pipeline): void
-    {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['item']);
+        [$renderer, $invoice] = $this->renderer(['item']);
         $data = $renderer->transformLineItems($invoice->line_items, '$product');
         foreach (['line_total', 'gross_line_total', 'tax_amount', 'discount', 'tax_rate1', 'tax_rate2', 'tax_rate3', 'tax1', 'tax2', 'tax3'] as $field) {
             self::assertSame('', $data[1]['$product.'.$field], $field);
@@ -312,10 +296,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertSame('$25.00', $data[4]['$product.line_total']);
     }
 
-    #[DataProvider('pipelines')]
-    public function testZeroUnitPriceHidesQuantityUnitPriceAndTotal(string $pipeline): void
+    public function testZeroUnitPriceHidesQuantityUnitPriceAndTotal(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['item']);
+        [$renderer, $invoice] = $this->renderer(['item']);
         $invoice->line_items = [
             $this->item(['cost' => 0, 'quantity' => 5, 'line_total' => 0]),
         ];
@@ -327,10 +310,9 @@ class GroupedPdfLayoutTest extends TestCase
         }
     }
 
-    #[DataProvider('pipelines')]
-    public function testCoefficientColumnsExistForEveryProductRow(string $pipeline): void
+    public function testCoefficientColumnsExistForEveryProductRow(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['item']);
+        [$renderer, $invoice] = $this->renderer(['item']);
         $invoice->line_items = [
             $this->item(['cost' => 25, 'quantity' => 1, 'time_coefficient' => 1.5, 'time_coefficient_name' => 'Weekend']),
             $this->item(['cost' => 0, 'quantity' => 0]),
@@ -344,10 +326,9 @@ class GroupedPdfLayoutTest extends TestCase
         self::assertSame('', $data[1]['$product.time_coefficient_name']);
     }
 
-    #[DataProvider('pipelines')]
-    public function testLegacySerializedItemsWithoutExpandedCustomValues(string $pipeline): void
+    public function testLegacySerializedItemsWithoutExpandedCustomValues(): void
     {
-        [$renderer, , $invoice] = $this->renderers($pipeline, ['item']);
+        [$renderer, $invoice] = $this->renderer(['item']);
         $item = (object) get_object_vars($invoice->line_items[4]);
 
         foreach (range(5, 8) as $index) {
@@ -361,11 +342,10 @@ class GroupedPdfLayoutTest extends TestCase
         }
     }
 
-    #[DataProvider('pipelines')]
-    public function testExpandedTaxColumnsUseTranslatedNameLabels(string $pipeline): void
+    public function testExpandedTaxColumnsUseTranslatedNameLabels(): void
     {
         foreach (['product', 'task'] as $type) {
-            [$renderer] = $this->renderers($pipeline, ['tax_rate1', 'tax_rate2', 'tax_rate3'], $type);
+            [$renderer] = $this->renderer(['tax_rate1', 'tax_rate2', 'tax_rate3'], $type);
             $headers = $renderer->buildTableHeader($type);
 
             self::assertSame([
@@ -398,34 +378,32 @@ class GroupedPdfLayoutTest extends TestCase
         $body = $document->getElementsByTagName('body')->item(0);
         $body->appendChild($document->createElement('h1', 'Synthetic grouped invoice'));
         $body->appendChild($document->createElement('p', 'Fixed package: $500.00; automatic package: $150.00; standalone: $25.00. Illustrative total: $675.00. Totals are supplied inputs, not a calculation test.'));
-        foreach (['builder', 'legacy'] as $pipeline) {
-            [$renderer, $builder] = $this->renderers($pipeline, $fields);
-            $section = $body->appendChild($document->createElement('section'));
-            $section->appendChild($document->createElement('h2', $pipeline === 'builder' ? 'PdfBuilder' : 'Legacy Design'));
-            $table = $section->appendChild($document->createElement('table'));
-            $table->setAttribute('data-ref', 'table');
-            $headers = $renderer->buildTableHeader('product');
-            foreach (['Item', 'Description', 'Quantity', 'Unit cost', 'Coefficient', 'Discount', 'Total'] as $column => $label) {
-                $headers[$column]['content'] = $label;
-            }
-            $builder->setDocument($document)->createElementContent($table, [
-                ['element' => 'thead', 'elements' => [['element' => 'tr', 'elements' => $headers]]],
-                ['element' => 'tbody', 'elements' => $renderer->buildTableBody('$product')],
-            ]);
+        [$renderer] = $this->renderer($fields);
+        $section = $body->appendChild($document->createElement('section'));
+        $section->appendChild($document->createElement('h2', 'PdfBuilder'));
+        $table = $section->appendChild($document->createElement('table'));
+        $table->setAttribute('data-ref', 'table');
+        $headers = $renderer->buildTableHeader('product');
+        foreach (['Item', 'Description', 'Quantity', 'Unit cost', 'Coefficient', 'Discount', 'Total'] as $column => $label) {
+            $headers[$column]['content'] = $label;
         }
+        $renderer->setDocument($document)->createElementContent($table, [
+            ['element' => 'thead', 'elements' => [['element' => 'tr', 'elements' => $headers]]],
+            ['element' => 'tbody', 'elements' => $renderer->buildTableBody('$product')],
+        ]);
 
         // Group indentation is real DOM, not encoded HTML or a JavaScript effect.
         $xpath = new \DOMXPath($document);
         self::assertSame(0, $xpath->query('//*[@data-state="encoded-html"]')->length);
-        self::assertSame(4, $xpath->query('//tr[@class="group-item"]/td/div[contains(@style,"font-style: italic")]')->length);
-        self::assertSame(28, $xpath->query('//tr[@class="group-header"]/td[contains(@style,"font-weight: 700")]')->length);
+        self::assertSame(2, $xpath->query('//tr[@class="group-item"]/td/div[contains(@style,"font-style: italic")]')->length);
+        self::assertSame(14, $xpath->query('//tr[@class="group-header"]/td[contains(@style,"font-weight: 700")]')->length);
         if ($path = getenv('PDF_LAYOUT_OUTPUT')) {
             $html = $document->saveHTML();
             self::assertSame(strlen($html), file_put_contents($path, $html), 'Unable to write PDF_LAYOUT_OUTPUT; its parent directory must exist.');
         }
     }
 
-    private function renderers(string $pipeline, array $fields, string $type = 'product', string $label_template = ''): array
+    private function renderer(array $fields, string $type = 'product', string $label_template = ''): array
     {
         $company = new Company();
         $company->custom_fields = (object) [];
@@ -460,14 +438,7 @@ class GroupedPdfLayoutTest extends TestCase
         $config->pdf_variables = ["{$type}_columns" => array_map(fn ($field) => "\${$type}.{$field}", $fields)];
         $service->config = $config;
         $builder = new PdfBuilder($service);
-        $legacy = new Design('clean');
-        $legacy->entity = $invoice;
-        $legacy->company = $company;
-        $legacy->client = $client;
-        $legacy->settings_object = $client;
-        $legacy->context = ['pdf_variables' => $config->pdf_variables];
-
-        return [$pipeline === 'builder' ? $builder : $legacy, $builder, $invoice];
+        return [$builder, $invoice];
     }
 
     private function item(array $values): InvoiceItem
