@@ -67,11 +67,11 @@ export default defineConfig({
                 { src: 'node_modules/clipboard/dist/clipboard.min.js', dest: 'public/vendor/clipboard.min.js' },
                 {
                     src: 'node_modules/@docuninja/builder2.0/dist/builder2.0.standalone.css',
-                    dest: 'dist',
+                    dest: 'assets',
                 },
                 {
                     src: 'node_modules/@docuninja/builder2.0/dist/builder.iife.js',
-                    dest: 'dist',
+                    dest: 'assets',
                 },
             ],
         }),
