@@ -6000,6 +6000,7 @@ $lang = array(
     'sign_now' => 'Sign Now',
     'signed_document' => 'Signed Document',
     'activity_164' => 'QuickBooks sync failed. :notes',
+    'activity_166' => 'User :notes was purged by :user',
 );
 
 return $lang;
