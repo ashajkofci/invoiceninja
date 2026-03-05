@@ -134,6 +134,7 @@ class ProductTransformer extends EntityTransformer
             'group_has_price' => (bool) $product->group_has_price,
             'group_price' => (float) $product->group_price,
             'group_items' => $group_items,
+            'income_account_id' => (string) $product->income_account_id ?: '',
         ];
     }
 }
