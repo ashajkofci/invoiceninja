@@ -2,11 +2,14 @@
 
 namespace Tests\Unit;
 
+use App\Models\Client;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Services\ProductReservation\ProductReservationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -24,7 +27,7 @@ class ProductReservationServiceTest extends TestCase
             $table->string('number')->nullable();
             $table->boolean('is_deleted')->default(false);
             $table->boolean('uses_inclusive_taxes')->default(false);
-            $table->json('line_items');
+            $table->mediumText('line_items')->nullable();
             $table->string('custom_value1')->nullable();
             $table->string('custom_value2')->nullable();
             $table->string('custom_value3')->nullable();
@@ -465,5 +468,112 @@ class ProductReservationServiceTest extends TestCase
         $this->assertSame(35.0, $result['history'][0]['unit_price']);
         $this->assertSame(22.5, $result['history'][1]['unit_price']);
         $this->assertSame(125.0, $result['statistics']['totals_by_currency'][0]['total_price']);
+    }
+
+    public function testHistoryLoadsClientDetailsOnlyForValidMatchingRentals(): void
+    {
+        Schema::create('companies', function (Blueprint $table) {
+            $table->id();
+            $table->json('settings');
+            $table->softDeletes();
+        });
+        Schema::create('group_settings', function (Blueprint $table) {
+            $table->id();
+            $table->json('settings');
+            $table->softDeletes();
+        });
+        Schema::create('clients', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('group_settings_id')->nullable();
+            $table->string('name')->default('');
+            $table->json('settings')->nullable();
+            $table->softDeletes();
+        });
+        Schema::create('client_contacts', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('client_id');
+            $table->boolean('is_primary')->default(true);
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('email');
+            $table->softDeletes();
+        });
+
+        DB::table('companies')->insert(['id' => 1, 'settings' => '{"currency_id":"1"}']);
+        DB::table('group_settings')->insert(['id' => 1, 'settings' => '{"currency_id":"2"}']);
+        DB::table('clients')->insert([
+            ['id' => 1, 'company_id' => 1, 'group_settings_id' => 1, 'deleted_at' => '2026-03-05 00:00:00'],
+            ['id' => 2, 'company_id' => 1, 'group_settings_id' => null, 'deleted_at' => null],
+        ]);
+        DB::table('client_contacts')->insert([
+            'client_id' => 1,
+            'first_name' => 'Camille',
+            'last_name' => 'Martin',
+            'email' => 'camille@example.com',
+        ]);
+
+        $company = (new Company())->forceFill([
+            'id' => 1,
+            'reservation_start_custom_field' => 2,
+            'reservation_end_custom_field' => 1,
+            'reservation_status_custom_field' => 3,
+            'reservation_statuses' => [['value' => 'Returned', 'color' => '#123456']],
+        ]);
+        $productId = DB::table('products')->insertGetId(['company_id' => 1, 'product_key' => '123']);
+        $rental = [
+            'company_id' => 1,
+            'client_id' => 1,
+            'status_id' => Invoice::STATUS_SENT,
+            'number' => 'matching',
+            'line_items' => '[{"product_key":123,"quantity":2,"line_total":40}]',
+            'custom_value1' => '2026-03-04',
+            'custom_value2' => '2026-03-01',
+            'custom_value3' => 'Returned',
+        ];
+        DB::table('invoices')->insert([
+            $rental,
+            array_replace($rental, ['client_id' => 2, 'line_items' => '[{"product_key":"1234"}]']),
+            array_replace($rental, ['client_id' => 2, 'line_items' => '[{"product_key":"123","type_id":2}]']),
+            array_replace($rental, ['client_id' => 2, 'line_items' => 'malformed legacy data']),
+            array_replace($rental, ['number' => 'missing-end', 'custom_value1' => null]),
+            array_replace($rental, ['number' => 'missing-start', 'custom_value2' => '   ']),
+            array_replace($rental, ['number' => 'undated', 'custom_value1' => '', 'custom_value2' => null]),
+            array_replace($rental, ['client_id' => 2, 'custom_value1' => 'invalid date']),
+            array_replace($rental, ['client_id' => 2, 'status_id' => Invoice::STATUS_CANCELLED]),
+        ]);
+
+        $clientRetrieved = 'eloquent.retrieved: '.Client::class;
+        Event::fake([$clientRetrieved]);
+
+        $result = (new ProductReservationService($company))->history($productId);
+
+        Event::assertDispatchedTimes($clientRetrieved, 1);
+        $this->assertSame(1, $result['statistics']['total_rentals']);
+        $this->assertSame(4, $result['statistics']['total_days']);
+        $this->assertSame(4.0, $result['statistics']['average_days']);
+        $this->assertSame(2.0, $result['statistics']['total_quantity']);
+        $this->assertSame(40.0, $result['statistics']['totals_by_currency'][0]['total_price']);
+        $this->assertSame(1, $result['statistics']['by_year'][0]['rentals']);
+        $this->assertCount(4, $result['history']);
+        $record = $result['history'][0];
+        $this->assertSame('matching', $record['invoice_number']);
+        $this->assertSame('Camille Martin', $record['client_name']);
+        $this->assertSame('2', $record['currency_id']);
+        $this->assertSame('Returned', $record['status']);
+        $this->assertSame('#123456', $record['color']);
+        $this->assertArrayNotHasKey('client_id', $record);
+
+        $records = array_column($result['history'], null, 'invoice_number');
+        $this->assertSame('2026-03-01', $records['missing-end']['start_date']);
+        $this->assertNull($records['missing-end']['end_date']);
+        $this->assertNull($records['missing-start']['start_date']);
+        $this->assertSame('2026-03-04', $records['missing-start']['end_date']);
+        $this->assertNull($records['undated']['start_date']);
+        $this->assertNull($records['undated']['end_date']);
+        foreach (['missing-end', 'missing-start', 'undated'] as $number) {
+            $this->assertNull($records[$number]['days']);
+            $this->assertSame(40.0, $records[$number]['total_price']);
+        }
     }
 }

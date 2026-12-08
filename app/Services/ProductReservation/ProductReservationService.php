@@ -2,6 +2,7 @@
 
 namespace App\Services\ProductReservation;
 
+use App\Models\Client;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Product;
@@ -24,7 +25,7 @@ class ProductReservationService
             && $this->startField() !== $this->endField();
     }
 
-    public function datesFromInvoice(array $invoice): array
+    public function datesFromInvoice(array $invoice, bool $allowMissing = false): array
     {
         $start = $this->startField();
         $end = $this->endField();
@@ -33,7 +34,7 @@ class ProductReservationService
             throw new InvalidArgumentException('Reservation date custom fields are not configured.');
         }
 
-        return $this->normalizePeriod(data_get($invoice, $start), data_get($invoice, $end));
+        return $this->normalizePeriod(data_get($invoice, $start), data_get($invoice, $end), $allowMissing);
     }
 
     public function calendar(string $startDate, string $endDate, ?int $productId = null): array
@@ -197,25 +198,39 @@ class ProductReservationService
             ->where('company_id', $this->company->id)
             ->findOrFail($productId);
 
-        // ponytail: line items have no stable product id; add indexed usage rows if this scan becomes slow.
-        $history = $this->reservationInvoices(false)
-            ->orderByDesc($this->startField())
-            ->get()
-            ->map(function (Invoice $invoice) use ($product) {
-                try {
-                    [$start, $end] = $this->datesFromInvoice($invoice->toArray());
-                } catch (InvalidArgumentException) {
-                    return null;
-                }
+        $productKey = (string) $product->product_key;
+        $startField = $this->startField();
+        $endField = $this->endField();
+        $statusField = $this->statusField();
+        $columns = ['id', 'client_id', 'number', 'line_items', 'uses_inclusive_taxes', $startField, $endField];
+        if ($statusField && ! in_array($statusField, $columns, true)) {
+            $columns[] = $statusField;
+        }
 
+        // Line items are stored as text, including on older invoices. Match the decoded product key in PHP.
+        $history = $this->reservationInvoices(false)
+            ->without('client')
+            ->select($columns)
+            ->orderByDesc($startField)
+            ->orderByDesc('id')
+            ->cursor()
+            ->map(function (Invoice $invoice) use ($productKey) {
                 $items = collect($invoice->line_items)->filter(fn ($item) =>
                     (int) data_get($item, 'type_id', 1) === Product::PRODUCT_TYPE_PHYSICAL
-                    && (string) data_get($item, 'product_key') === (string) $product->product_key
+                    && (string) data_get($item, 'product_key') === $productKey
                 );
 
                 if ($items->isEmpty()) {
                     return null;
                 }
+
+                $attributes = $invoice->getAttributes();
+                try {
+                    [$start, $end] = $this->datesFromInvoice($attributes, allowMissing: true);
+                } catch (InvalidArgumentException) {
+                    return null;
+                }
+                $status = $this->statusFromInvoice($attributes);
 
                 $totalPrice = (float) $items->sum(fn ($item) =>
                     (float) data_get($item, 'line_total', 0)
@@ -229,25 +244,42 @@ class ProductReservationService
                 return [
                     'invoice_id' => $invoice->hashed_id,
                     'invoice_number' => (string) $invoice->number,
-                    'client_name' => $invoice->client ? $invoice->client->present()->name() : '',
+                    'client_id' => $invoice->client_id,
                     'start_date' => $start,
                     'end_date' => $end,
-                    'days' => (int) CarbonImmutable::parse($start)->diffInDays(CarbonImmutable::parse($end)) + 1,
+                    'days' => $start !== null && $end !== null
+                        ? (int) CarbonImmutable::parse($start)->diffInDays(CarbonImmutable::parse($end)) + 1
+                        : null,
                     'quantity' => (float) $items->sum(fn ($item) => (float) data_get($item, 'quantity', 0)),
                     'unit_price' => $pricedQuantity > 0 ? $totalPrice / $pricedQuantity : 0,
                     'total_price' => $totalPrice,
-                    'currency_id' => (string) (
-                        $invoice->client?->getSetting('currency_id')
-                        ?: data_get($this->company->settings, 'currency_id', '')
-                    ),
-                    'status' => $this->statusFromInvoice($invoice->toArray()),
-                    'color' => $this->colorForStatus($this->statusFromInvoice($invoice->toArray())),
+                    'status' => $status,
+                    'color' => $this->colorForStatus($status),
                 ];
             })
             ->filter()
-            ->values();
+            ->values()
+            ->collect();
 
-        $totalsByCurrency = $history
+        $clientIds = $history->pluck('client_id')->filter(fn ($id) => $id !== null)->unique()->values();
+        $clients = $clientIds->isEmpty() ? collect() : Client::query()
+            ->withTrashed()
+            ->withOnly(['contacts', 'group_settings', 'company'])
+            ->whereKey($clientIds->all())
+            ->get()
+            ->keyBy('id');
+        $companyCurrency = data_get($this->company->settings, 'currency_id', '');
+        $history = $history->map(function (array $rental) use ($clients, $companyCurrency) {
+            $client = $clients->get($rental['client_id']);
+            unset($rental['client_id']);
+            $rental['client_name'] = $client ? $client->present()->name() : '';
+            $rental['currency_id'] = (string) ($client?->getSetting('currency_id') ?: $companyCurrency);
+
+            return $rental;
+        });
+
+        [$datedRentals, $incompletePeriods] = $history->partition(fn (array $rental) => $rental['days'] !== null);
+        $totalsByCurrency = $datedRentals
             ->groupBy('currency_id')
             ->map(fn (Collection $rows, string $currencyId) => [
                 'currency_id' => $currencyId,
@@ -257,14 +289,14 @@ class ProductReservationService
             ->values();
 
         return [
-            'history' => $history->all(),
+            'history' => $datedRentals->concat($incompletePeriods)->values()->all(),
             'statistics' => [
-                'total_rentals' => $history->count(),
-                'total_days' => (int) $history->sum('days'),
-                'average_days' => round((float) ($history->avg('days') ?? 0), 1),
-                'total_quantity' => (float) $history->sum('quantity'),
+                'total_rentals' => $datedRentals->count(),
+                'total_days' => (int) $datedRentals->sum('days'),
+                'average_days' => round((float) ($datedRentals->avg('days') ?? 0), 1),
+                'total_quantity' => (float) $datedRentals->sum('quantity'),
                 'totals_by_currency' => $totalsByCurrency->all(),
-                'by_year' => $this->historyByYear($history),
+                'by_year' => $this->historyByYear($datedRentals),
             ],
         ];
     }
@@ -367,27 +399,27 @@ class ProductReservationService
         return $quantities;
     }
 
-    private function normalizePeriod(mixed $startDate, mixed $endDate): array
+    private function normalizePeriod(mixed $startDate, mixed $endDate, bool $allowMissing = false): array
     {
         $startString = trim((string) $startDate);
         $endString = trim((string) $endDate);
 
-        if ($startString === '' || $endString === '') {
+        if (! $allowMissing && ($startString === '' || $endString === '')) {
             throw new InvalidArgumentException('Reservation dates must be valid dates.');
         }
 
         try {
-            $start = CarbonImmutable::parse($startString)->startOfDay();
-            $end = CarbonImmutable::parse($endString)->startOfDay();
+            $start = $startString === '' ? null : CarbonImmutable::parse($startString)->startOfDay();
+            $end = $endString === '' ? null : CarbonImmutable::parse($endString)->startOfDay();
         } catch (\Throwable) {
             throw new InvalidArgumentException('Reservation dates must be valid dates.');
         }
 
-        if ($end->lessThan($start)) {
+        if ($start !== null && $end !== null && $end->lessThan($start)) {
             throw new InvalidArgumentException('The reservation end date must be on or after the start date.');
         }
 
-        return [$start->format('Y-m-d'), $end->format('Y-m-d')];
+        return [$start?->format('Y-m-d'), $end?->format('Y-m-d')];
     }
 
     private function startField(): ?string
