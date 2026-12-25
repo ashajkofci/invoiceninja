@@ -131,7 +131,8 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', function(event) {
+    // The app isn't visible until its first frame, which is seconds after the page has loaded
+    window.addEventListener('flutter-first-frame', function(event) {
       document.getElementById('loader').style.display = 'none';
     });
 
