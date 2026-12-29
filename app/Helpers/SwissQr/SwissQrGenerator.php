@@ -172,7 +172,6 @@ class SwissQrGenerator
             $output = new QrBill\PaymentPart\Output\HtmlOutput\HtmlOutput($qrBill, $this->resolveLanguage());
 
             $html = $output
-                ->setPrintable(false)
                 ->setQrCodeImageFormat(QrBill\QrCode\QrCode::FILE_FORMAT_PNG)
                 ->getPaymentPart();
 
