@@ -165,7 +165,7 @@ class UpdateCompanyRequest extends Request
     {
         $input = $this->all();
 
-        if (($input['track_inventory'] ?? $this->company->track_inventory) && isset($input['enabled_modules'])) {
+        if (isset($input['enabled_modules']) && ($input['track_inventory'] ?? $this->company->track_inventory)) {
             $input['enabled_modules'] &= ~Company::MODULE_PRODUCT_RESERVATIONS;
         }
 
