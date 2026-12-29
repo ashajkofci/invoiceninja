@@ -25,11 +25,11 @@
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/logo180.png" />
     <link rel="manifest" href="/manifest.json" />
-    <script type="module" crossorigin src="/react/index-CyLoiPRF.js"></script>
+    <script type="module" crossorigin src="/react/index-CsewPtxo.js"></script>
     <link rel="modulepreload" crossorigin href="/react/rolldown-runtime-CNC7AqOf.js">
     <link rel="modulepreload" crossorigin href="/react/@ant-design-DAiAtinM.js">
     <link rel="modulepreload" crossorigin href="/react/@docuninja-CiT7sB1w.js">
-    <link rel="modulepreload" crossorigin href="/react/@tanstack-DPR282dM.js">
+    <link rel="modulepreload" crossorigin href="/react/@tanstack-BP-4o5OI.js">
     <link rel="modulepreload" crossorigin href="/react/i18next-yF5_YvaX.js">
     <link rel="modulepreload" crossorigin href="/react/react-dom-CMESce3x.js">
     <link rel="modulepreload" crossorigin href="/react/react-i18next-Bnh035HT.js">
@@ -60,67 +60,67 @@
     <link rel="modulepreload" crossorigin href="/react/react-debounce-input-DmezdcTw.js">
     <link rel="modulepreload" crossorigin href="/react/react-multi-email-ChyTyfNl.js">
     <link rel="modulepreload" crossorigin href="/react/@headlessui-BgJLxS47.js">
-    <link rel="modulepreload" crossorigin href="/react/forms-D5hMgNm-.js">
-    <link rel="modulepreload" crossorigin href="/react/LanguageSelector-DROmv9_l.js">
+    <link rel="modulepreload" crossorigin href="/react/forms-DNP5RzK7.js">
+    <link rel="modulepreload" crossorigin href="/react/LanguageSelector-CfV4w_Pi.js">
     <link rel="modulepreload" crossorigin href="/react/useHasPermission-B9QxJXAf.js">
     <link rel="modulepreload" crossorigin href="/react/useCurrentSettingsLevel-DIFhId3P.js">
     <link rel="modulepreload" crossorigin href="/react/user-QltCB3BW.js">
-    <link rel="modulepreload" crossorigin href="/react/enterprise-plan-y_ELFK1p.js">
-    <link rel="modulepreload" crossorigin href="/react/Modal-C48GNe6o.js">
+    <link rel="modulepreload" crossorigin href="/react/enterprise-plan-CzNuUYot.js">
+    <link rel="modulepreload" crossorigin href="/react/Modal-B-YH7pZz.js">
     <link rel="modulepreload" crossorigin href="/react/currency.js-ZM5FGo9L.js">
     <link rel="modulepreload" crossorigin href="/react/react-number-format-Cs46NX1-.js">
     <link rel="modulepreload" crossorigin href="/react/react-use-B3obNexs.js">
-    <link rel="modulepreload" crossorigin href="/react/NumberInputField-CUTlUHom.js">
+    <link rel="modulepreload" crossorigin href="/react/NumberInputField-BGgin8wU.js">
     <link rel="modulepreload" crossorigin href="/react/product-reservation-i18n-CX3YEbkp.js">
     <link rel="modulepreload" crossorigin href="/react/data-table-BxvH3TdV.js">
     <link rel="modulepreload" crossorigin href="/react/Plus-DFbhciZE.js">
-    <link rel="modulepreload" crossorigin href="/react/Combobox-7f-ZUVQl.js">
+    <link rel="modulepreload" crossorigin href="/react/Combobox-CQ8LHDH7.js">
     <link rel="modulepreload" crossorigin href="/react/@popperjs-DGsC8Bp2.js">
     <link rel="modulepreload" crossorigin href="/react/@tippyjs-B-wus1ix.js">
-    <link rel="modulepreload" crossorigin href="/react/cards-CscR2fNk.js">
-    <link rel="modulepreload" crossorigin href="/react/Divider-UG3vxULz.js">
+    <link rel="modulepreload" crossorigin href="/react/cards-CtLs--6O.js">
+    <link rel="modulepreload" crossorigin href="/react/Divider-DLQ33TIx.js">
     <link rel="modulepreload" crossorigin href="/react/uuid-DDdyfk2q.js">
-    <link rel="modulepreload" crossorigin href="/react/pro-plan-C_N-zkf5.js">
+    <link rel="modulepreload" crossorigin href="/react/pro-plan-12K1gjq2.js">
     <link rel="modulepreload" crossorigin href="/react/ArrowRight-D3LgKV-w.js">
-    <link rel="modulepreload" crossorigin href="/react/CustomField-CZnO5tYc.js">
+    <link rel="modulepreload" crossorigin href="/react/CustomField-DwvsShAd.js">
     <link rel="modulepreload" crossorigin href="/react/useAdjustColorDarkness-Ba6EO9yY.js">
-    <link rel="modulepreload" crossorigin href="/react/Badge-28N8RaRG.js">
-    <link rel="modulepreload" crossorigin href="/react/EntityStatus-dJh1LhIK.js">
+    <link rel="modulepreload" crossorigin href="/react/Badge-B5rbZ1Za.js">
+    <link rel="modulepreload" crossorigin href="/react/EntityStatus-x0lvuxrz.js">
     <link rel="modulepreload" crossorigin href="/react/blank-query-options-4JrVl3Db.js">
-    <link rel="modulepreload" crossorigin href="/react/TagPillSelector-CCekkIo4.js">
+    <link rel="modulepreload" crossorigin href="/react/TagPillSelector-UPAGE6cN.js">
     <link rel="modulepreload" crossorigin href="/react/deepmerge-COE8uOUh.js">
     <link rel="modulepreload" crossorigin href="/react/formik-B-SbFAlH.js">
-    <link rel="modulepreload" crossorigin href="/react/useEntityCustomFields-trO-Xv9j.js">
-    <link rel="modulepreload" crossorigin href="/react/useCurrencies-BTBmBxBN.js">
-    <link rel="modulepreload" crossorigin href="/react/useCountries-Ca2I5MCr.js">
-    <link rel="modulepreload" crossorigin href="/react/useResolveCountry-Dw4YPWbC.js">
-    <link rel="modulepreload" crossorigin href="/react/useFormatMoney-jKw-EpMw.js">
-    <link rel="modulepreload" crossorigin href="/react/Tooltip-99OhfCOp.js">
-    <link rel="modulepreload" crossorigin href="/react/useEntityAssigned-BMLdhJC0.js">
-    <link rel="modulepreload" crossorigin href="/react/useDisableNavigation-RIX4QifB.js">
-    <link rel="modulepreload" crossorigin href="/react/DynamicLink-Bt6ps0jG.js">
-    <link rel="modulepreload" crossorigin href="/react/useFormatCustomFieldValue-G2aVu1xO.js">
+    <link rel="modulepreload" crossorigin href="/react/useEntityCustomFields-DC6e52KW.js">
+    <link rel="modulepreload" crossorigin href="/react/useCurrencies-Dqq8zWjS.js">
+    <link rel="modulepreload" crossorigin href="/react/useCountries-CLhB3dFt.js">
+    <link rel="modulepreload" crossorigin href="/react/useResolveCountry-BtKctSoJ.js">
+    <link rel="modulepreload" crossorigin href="/react/useFormatMoney-CbG8ApB5.js">
+    <link rel="modulepreload" crossorigin href="/react/Tooltip-DZmUg4tq.js">
+    <link rel="modulepreload" crossorigin href="/react/useEntityAssigned-DpgaKIiX.js">
+    <link rel="modulepreload" crossorigin href="/react/useDisableNavigation-B6zZwYUL.js">
+    <link rel="modulepreload" crossorigin href="/react/DynamicLink-RODAhCLP.js">
+    <link rel="modulepreload" crossorigin href="/react/useFormatCustomFieldValue-C8fjwfUP.js">
     <link rel="modulepreload" crossorigin href="/react/dompurify-DVb9C9Au.js">
     <link rel="modulepreload" crossorigin href="/react/html-string-Cvc5l8m4.js">
-    <link rel="modulepreload" crossorigin href="/react/invoices-DQlBoRf5.js">
-    <link rel="modulepreload" crossorigin href="/react/useFormatNumber-DNYGaXyv.js">
-    <link rel="modulepreload" crossorigin href="/react/products-JKDOo9yf.js">
-    <link rel="modulepreload" crossorigin href="/react/ProductSelector-55sYibbX.js">
+    <link rel="modulepreload" crossorigin href="/react/invoices-BsPbYfo6.js">
+    <link rel="modulepreload" crossorigin href="/react/useFormatNumber-DSGDTAD9.js">
+    <link rel="modulepreload" crossorigin href="/react/products-D1aBPTzD.js">
+    <link rel="modulepreload" crossorigin href="/react/ProductSelector-HVf5v7zr.js">
     <link rel="modulepreload" crossorigin href="/react/collect.js-Dg3gyr1N.js">
     <link rel="modulepreload" crossorigin href="/react/ChevronUp-GWMUeku7.js">
-    <link rel="modulepreload" crossorigin href="/react/tables-CYc09fki.js">
-    <link rel="modulepreload" crossorigin href="/react/useClientResolver-DXiW7wEd.js">
+    <link rel="modulepreload" crossorigin href="/react/tables-CYJmKIwq.js">
+    <link rel="modulepreload" crossorigin href="/react/useClientResolver-BHIETUcX.js">
     <link rel="modulepreload" crossorigin href="/react/CircleXMark-BAY-7Qkk.js">
     <link rel="modulepreload" crossorigin href="/react/hex-color-regex-CVuZZM3o.js">
-    <link rel="modulepreload" crossorigin href="/react/StatusColorTheme-WmXM3WTj.js">
-    <link rel="modulepreload" crossorigin href="/react/inclusive-tax-HkhZ7N2P.js">
-    <link rel="modulepreload" crossorigin href="/react/invoice-sum-inclusive-DblDUuOg.js">
-    <link rel="modulepreload" crossorigin href="/react/payment-terms-OOLwVviM.js">
-    <link rel="modulepreload" crossorigin href="/react/CountrySelector-nd606Oc3.js">
-    <link rel="modulepreload" crossorigin href="/react/CurrencySelector-Dh3_l4nV.js">
-    <link rel="modulepreload" crossorigin href="/react/group-settings-Bu4lXx_i.js">
-    <link rel="modulepreload" crossorigin href="/react/TabGroup-zbYqs_-2.js">
-    <link rel="modulepreload" crossorigin href="/react/ClientSelector-B33jDbO-.js">
+    <link rel="modulepreload" crossorigin href="/react/StatusColorTheme-BlP7YMCB.js">
+    <link rel="modulepreload" crossorigin href="/react/inclusive-tax-BQsTqcof.js">
+    <link rel="modulepreload" crossorigin href="/react/invoice-sum-inclusive-B2MvHO6u.js">
+    <link rel="modulepreload" crossorigin href="/react/payment-terms-CzOV8X_U.js">
+    <link rel="modulepreload" crossorigin href="/react/CountrySelector-CZmwqM3B.js">
+    <link rel="modulepreload" crossorigin href="/react/CurrencySelector-DbNKej-Z.js">
+    <link rel="modulepreload" crossorigin href="/react/group-settings-C8cgMLaF.js">
+    <link rel="modulepreload" crossorigin href="/react/TabGroup-CytNXt36.js">
+    <link rel="modulepreload" crossorigin href="/react/ClientSelector-C1QHh24A.js">
     <link rel="modulepreload" crossorigin href="/react/dayjs-DeDFgr3A.js">
     <link rel="modulepreload" crossorigin href="/react/Trash-L4gMvEEP.js">
     <link rel="modulepreload" crossorigin href="/react/@stripe-C_u98Iyg.js">
@@ -129,7 +129,7 @@
     <link rel="modulepreload" crossorigin href="/react/country-flag-icons-RGeqALFX.js">
     <link rel="modulepreload" crossorigin href="/react/react-phone-number-input-CjJGBIJN.js">
     <link rel="modulepreload" crossorigin href="/react/react-verification-input-DuWhxckT.js">
-    <link rel="modulepreload" crossorigin href="/react/useCompanyTimeFormat-CLXMORdu.js">
+    <link rel="modulepreload" crossorigin href="/react/useCompanyTimeFormat-C3vXA3wN.js">
     <link rel="modulepreload" crossorigin href="/react/react-string-replace-CPIx4QiK.js">
     <link rel="modulepreload" crossorigin href="/react/FileClock-3uHe9QBe.js">
     <link rel="modulepreload" crossorigin href="/react/Files-B1MuwUgQ.js">
@@ -138,8 +138,8 @@
     <link rel="modulepreload" crossorigin href="/react/attr-accept-DTvxqGZw.js">
     <link rel="modulepreload" crossorigin href="/react/react-dropzone-BuRHjBPP.js">
     <link rel="modulepreload" crossorigin href="/react/react-colorful-Bf8lwv1i.js">
-    <link rel="modulepreload" crossorigin href="/react/ColorPicker-CxERjbCj.js">
-    <link rel="modulepreload" crossorigin href="/react/UserSelector-DpoOf3Ie.js">
+    <link rel="modulepreload" crossorigin href="/react/ColorPicker-l3e1vVvb.js">
+    <link rel="modulepreload" crossorigin href="/react/UserSelector-DZuh2WYi.js">
     <link rel="modulepreload" crossorigin href="/react/@tiptap-CuEbLttD.js">
     <link rel="modulepreload" crossorigin href="/react/react-image-crop-BLDA_e6h.js">
     <link rel="modulepreload" crossorigin href="/react/pretty-bytes-kgGzlb9J.js">
@@ -162,7 +162,7 @@
     <link rel="modulepreload" crossorigin href="/react/react-markdown-DZzsMOM_.js">
     <link rel="modulepreload" crossorigin href="/react/rehype-raw-BnrD3BvX.js">
     <link rel="modulepreload" crossorigin href="/react/SquareActivityChart-COgBuIzP.js">
-    <link rel="modulepreload" crossorigin href="/react/projects-ClJLt-QG.js">
+    <link rel="modulepreload" crossorigin href="/react/projects-BHkB1abT.js">
     <link rel="modulepreload" crossorigin href="/react/color-BFeXnV_g.js">
     <link rel="modulepreload" crossorigin href="/react/lodash-es-Dh7XUU3n.js">
     <link rel="modulepreload" crossorigin href="/react/react-base16-styling-CL3xMIl0.js">

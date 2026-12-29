@@ -399,6 +399,7 @@ class Company extends BaseModel
         'smtp_username',
         'smtp_password',
         'quickbooks',
+        'paynett_events_api_key',
     ];
 
     protected $casts = [
@@ -417,6 +418,7 @@ class Company extends BaseModel
         'smtp_password' => 'encrypted',
         'e_invoice' => 'object',
         'quickbooks' => QuickbooksSettings::class,
+        'paynett_events_api_key' => 'encrypted',
         'smtp_port' => 'int',
         'reservation_start_custom_field' => 'int',
         'reservation_end_custom_field' => 'int',

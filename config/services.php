@@ -2,6 +2,10 @@
 
 return [
 
+    'paynett_events' => [
+        'url' => env('PAYNETT_EVENTS_URL'),
+    ],
+
     'analytics' => [
         'tracking_id' => env('TRACKING_ID'),
     ],
