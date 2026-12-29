@@ -8,6 +8,14 @@ requests it.
 
 ## Build and copy
 
+When merging an upstream backend release, keep the current branch's compiled
+React, Flutter web, and Flutter FOSS files in `public/`, including their shared
+static assets and source maps. Keep the matching Blade entrypoints with those
+builds. Check the full merge diff for replacements, including files Git merged
+without conflicts. Merge upstream changes to backend files under `public/`
+normally. Replace the compiled files only when intentionally publishing a new
+frontend build.
+
 Inspect all three worktrees first and preserve unrelated changes. Use Flutter
 from the version pinned in `../invoiceninja-dk-flutter/.flutter-version`; see that
 repo's `BUILD_MACOS.md` for prerequisites and local ad-hoc signing limitations.
