@@ -81,6 +81,17 @@ when running `npm run dev` and is available at `http://localhost:3000`.
 
 The seeded administrator credentials are `small@example.com` / `password`.
 
+To upload selected files to the hosted server from WSL Ubuntu, preview the
+transfer and then run it without `--dry-run`:
+
+```sh
+bash upload_server.sh --dry-run app/Helpers/SwissQr/SwissQrGenerator.php
+bash upload_server.sh app/Helpers/SwissQr/SwissQrGenerator.php
+```
+
+Pass one or more repository-relative file paths. The script overwrites those
+files on the server and does not delete other files.
+
 ## [Advanced] Quick Hosting Setup
 
 In addition to the official [Invoice Ninja - Self-Hosted Installation Guide](https://invoiceninja.github.io/en/self-host-installation/) we have a few commands for you.
