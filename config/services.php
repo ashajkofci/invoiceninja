@@ -150,11 +150,6 @@ return [
     'quickbooks_webhook' => [
         'verifier_token' => env('QUICKBOOKS_VERIFIER_TOKEN', false),
     ],
-    'cloudflare' => [
-        'zone_id' => env('CLOUDFLARE_SAAS_ZONE_ID', false),
-        'api_token' => env('CLOUDFLARE_SAAS_API_TOKEN', false),
-        'email' => env('CLOUDFLARE_SAAS_EMAIL', false),
-    ],
     'verifactu' => [
         'sender_nif' => env('VERIFACTU_SENDER_NIF', ''),
         'certificate' => env('VERIFACTU_CERTIFICATE', ''),
@@ -162,4 +157,9 @@ return [
         'sender_name' => env('VERIFACTU_SENDER_NAME', 'CERTIFICADO FISICA PRUEBAS'),
         'test_mode' => env('VERIFACTU_TEST_MODE', false),
     ],
+    'cloudflare' => [
+        'zone_id' => env('CLOUDFLARE_SAAS_ZONE_ID', false),
+        'api_token' => env('CLOUDFLARE_SAAS_API_TOKEN', false),
+        'email' => env('CLOUDFLARE_SAAS_EMAIL', false),
+    ]
 ];

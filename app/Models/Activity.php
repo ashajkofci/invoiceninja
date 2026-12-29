@@ -288,6 +288,7 @@ class Activity extends StaticModel
 
     public const PURGE_CLIENT = 153;
 
+
     public const VERIFACTU_INVOICE_SENT = 150;
 
     public const VERIFACTU_INVOICE_SENT_FAILURE = 151;
