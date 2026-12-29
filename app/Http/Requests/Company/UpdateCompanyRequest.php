@@ -252,7 +252,7 @@ class UpdateCompanyRequest extends Request
             $input['session_timeout'] = 0;
         }
 
-        if($company->settings->e_invoice_type == 'VERIFACTU') {
+        if (($company?->settings?->e_invoice_type ?? null) === 'VERIFACTU') {
             $input['calculate_taxes'] = false;
         }
 
