@@ -92,6 +92,23 @@ bash upload_server.sh app/Helpers/SwissQr/SwissQrGenerator.php
 Pass one or more repository-relative file paths. The script overwrites those
 files on the server and does not delete other files.
 
+To sync the repository, first preview the changes, then apply them:
+
+```sh
+bash upload_server.sh --all
+bash upload_server.sh --all --apply
+```
+
+The full sync includes the local compiled web assets. It excludes Git data,
+environment files, dependencies, caches, logs, uploaded files, and server-specific
+web configuration; see `upload_server.exclude` for the complete list. After a
+full upload, the script runs `composer install --no-dev` with an optimized
+autoloader on the server. Composer's normal install scripts also run. The
+script does not delete server files or run migrations. It compares file contents
+and includes untracked files unless they match an exclusion, so review the
+preview carefully. Finish any Git merge, rebase, or cherry-pick before applying
+it. The preview and selected-file uploads do not run Composer.
+
 ## [Advanced] Quick Hosting Setup
 
 In addition to the official [Invoice Ninja - Self-Hosted Installation Guide](https://invoiceninja.github.io/en/self-host-installation/) we have a few commands for you.

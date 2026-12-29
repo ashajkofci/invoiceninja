@@ -1,4 +1,6 @@
 * text=auto
+upload_server.sh text eol=lf
+upload_server.exclude text eol=lf
 *.css linguist-vendored
 *.scss linguist-vendored
 *.js linguist-vendored
