@@ -1,6 +1,7 @@
 <?php
 
 $lang = array(
+    'total_group' => 'Groepstotaal :category_name',
     'organization' => 'Organisasie',
     'name' => 'Naam',
     'website' => 'Webwerf',

@@ -1,6 +1,7 @@
 <?php
 
 $lang = array(
+    'total_group' => 'Total grup :category_name',
     'organization' => 'Organisasi',
     'name' => 'Nama',
     'website' => 'Situs Web',
