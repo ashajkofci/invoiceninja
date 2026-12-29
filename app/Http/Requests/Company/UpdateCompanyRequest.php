@@ -195,14 +195,14 @@ class UpdateCompanyRequest extends Request
         }
 
         /**
-         * @var \App\Models\User $user
+         * @var \App\Models\User|null $user
          */
         $user = auth()->user();
 
         /**
-         * @var \App\Models\Company $company
+         * @var \App\Models\Company|null $company
          */
-        $company = $user->company();
+        $company = $user?->company();
 
         if(isset($company->legal_entity_id) && intval($company->legal_entity_id) > 0){
             $input['settings']['e_invoice_type'] = 'PEPPOL';
