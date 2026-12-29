@@ -65,8 +65,6 @@ export default defineConfig({
                 { src: 'node_modules/card-js/card-js.min.js', dest: 'public/js/card-js.min.js' },
                 { src: 'node_modules/card-js/card-js.min.css', dest: 'public/css/card-js.min.css' },
                 { src: 'node_modules/clipboard/dist/clipboard.min.js', dest: 'public/vendor/clipboard.min.js' },
-                ...staticCopyTargets,
-=======
                 {
                     src: 'node_modules/@docuninja/builder2.0/dist/builder2.0.standalone.css',
                     dest: 'dist',
@@ -75,7 +73,6 @@ export default defineConfig({
                     src: 'node_modules/@docuninja/builder2.0/dist/builder.iife.js',
                     dest: 'dist',
                 },
->>>>>>> 259ba95e82 (Fixes for docuninja paths)
             ],
         }),
     ],
