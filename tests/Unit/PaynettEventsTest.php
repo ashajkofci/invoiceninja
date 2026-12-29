@@ -34,6 +34,7 @@ class PaynettEventsTest extends TestCase
     {
         Schema::create('companies', function (Blueprint $table) {
             $table->id();
+            $table->string('company_key');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -41,6 +42,7 @@ class PaynettEventsTest extends TestCase
         $migration->up();
         $company = Company::withoutEvents(function () {
             $company = new Company();
+            $company->company_key = 'company-identity';
             $company->save();
 
             return $company;
@@ -48,9 +50,13 @@ class PaynettEventsTest extends TestCase
         $user = Mockery::mock(User::class);
         $user->shouldReceive('isAdmin')->andReturnTrue();
         $user->shouldReceive('company')->andReturn($company);
-        Http::fake(fn (OutgoingRequest $request) => $request->hasHeader('Authorization', 'Bearer valid-key')
-            ? Http::response(['linked' => [], 'events' => [], 'has_more' => false])
-            : Http::response([], 401));
+        Http::fake(fn (OutgoingRequest $request) => match (true) {
+            $request->hasHeader('Authorization', 'Bearer other-company-key') => Http::response([], 403),
+            $request->hasHeader('Authorization', 'Bearer valid-key')
+                && $request->hasHeader('X-Invoice-Ninja-Company', 'company-identity')
+                && str_ends_with($request->url(), '/events/connection-check') => Http::response(['connected' => true]),
+            default => Http::response([], 401),
+        });
 
         $controller = new PaynettEventsController();
         $settings = fn (?string $key) => Company::withoutEvents(
@@ -62,12 +68,14 @@ class PaynettEventsTest extends TestCase
         $this->assertArrayNotHasKey('paynett_events_api_key', $company->fresh()->attributesToArray());
         $this->assertSame(['configured' => true], $controller->settings($this->requestFor($user))->getData(true));
 
-        try {
-            $settings('invalid-key');
-            $this->fail('The unverified key was accepted.');
-        } catch (HttpException $exception) {
-            $this->assertSame(422, $exception->getStatusCode());
-            $this->assertSame('valid-key', $company->fresh()->paynett_events_api_key);
+        foreach (['invalid-key', 'other-company-key'] as $invalidKey) {
+            try {
+                $settings($invalidKey);
+                $this->fail('The unverified key was accepted.');
+            } catch (HttpException $exception) {
+                $this->assertSame(422, $exception->getStatusCode());
+                $this->assertSame('valid-key', $company->fresh()->paynett_events_api_key);
+            }
         }
 
         $this->assertSame(['configured' => false], $settings(null)->getData(true));
@@ -77,6 +85,7 @@ class PaynettEventsTest extends TestCase
     public function testInvoiceReadAndQuoteWriteUseTheCurrentCompanyKeyAndHashedId(): void
     {
         $company = new Company();
+        $company->company_key = 'company-identity';
         $company->paynett_events_api_key = 'workspace-key';
         $invoice = (new Invoice())->forceFill(['id' => 53, 'company_id' => 8, 'is_deleted' => false]);
         $quote = (new Quote())->forceFill(['id' => 54, 'company_id' => 8, 'is_deleted' => false]);
@@ -97,13 +106,15 @@ class PaynettEventsTest extends TestCase
         $this->assertFalse($response->getData(true)['can_edit']);
         $this->assertSame([], $response->getData(true)['events']);
         $this->assertFalse($response->getData(true)['has_more']);
-        $this->assertSame(['linked' => []], $controller->updateQuote($this->requestFor($user, ['event_id' => null]), $quote)->getData(true));
+        $request = $this->requestFor($user, ['event_id' => null, 'expected_event_ids' => [$event['id']]]);
+        $this->assertSame(['linked' => []], $controller->updateQuote($request, $quote)->getData(true));
         Http::assertSent(fn (OutgoingRequest $request) => $request->method() === 'GET'
             && str_ends_with($request->url(), "/events/invoices/{$invoice->hashed_id}")
-            && $request->hasHeader('Authorization', 'Bearer workspace-key'));
+            && $request->hasHeader('Authorization', 'Bearer workspace-key')
+            && $request->hasHeader('X-Invoice-Ninja-Company', 'company-identity'));
         Http::assertSent(fn (OutgoingRequest $request) => $request->method() === 'PUT'
             && str_ends_with($request->url(), "/events/quotes/{$quote->hashed_id}")
-            && $request->data() === ['event_id' => null]);
+            && $request->data() === ['event_id' => null, 'expected_event_ids' => [$event['id']]]);
     }
 
     public function testCrossCompanyDocumentsAreRejectedBeforeContactingPlanner(): void
@@ -125,6 +136,7 @@ class PaynettEventsTest extends TestCase
     public function testAConnectionFailureDoesNotReportAnUnconfirmedChangeAsRejected(): void
     {
         $company = new Company();
+        $company->company_key = 'company-identity';
         $company->paynett_events_api_key = 'workspace-key';
         $invoice = (new Invoice())->forceFill(['id' => 53, 'company_id' => 8, 'is_deleted' => false]);
         $user = Mockery::mock(User::class);
@@ -134,7 +146,8 @@ class PaynettEventsTest extends TestCase
         Http::fake(fn () => Http::failedConnection());
 
         try {
-            (new PaynettEventsController())->updateInvoice($this->requestFor($user, ['event_id' => null]), $invoice);
+            $request = $this->requestFor($user, ['event_id' => null, 'expected_event_ids' => []]);
+            (new PaynettEventsController())->updateInvoice($request, $invoice);
             $this->fail('The unconfirmed change was reported as successful.');
         } catch (HttpException $exception) {
             $this->assertSame(502, $exception->getStatusCode());

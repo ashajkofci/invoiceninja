@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Quote;
 use Illuminate\Http\Client\ConnectionException;
@@ -23,11 +24,12 @@ class PaynettEventsController extends BaseController
         abort_unless($request->user()->isAdmin(), 403);
 
         $key = $request->validate(['api_key' => ['present', 'nullable', 'string', 'max:255', 'regex:/\A[A-Za-z0-9_-]+\z/']])['api_key'];
+        $company = $request->user()->company();
         if ($key !== null) {
-            $this->plannerRequest($key, 'GET', 'invoices/connection-check', []);
+            $result = $this->plannerRequest($company, $key, 'GET', 'connection-check', []);
+            abort_unless(($result['connected'] ?? false) === true, 502, 'Paynett Events returned an unexpected connection response.');
         }
 
-        $company = $request->user()->company();
         $company->paynett_events_api_key = $key;
         $company->save();
 
@@ -61,7 +63,8 @@ class PaynettEventsController extends BaseController
         $canEdit = ! $document->is_deleted && $user->can('edit', $document);
         abort_unless($update ? $canEdit : ($canEdit || $user->can('view', $document)), 403);
 
-        $key = $user->company()->paynett_events_api_key;
+        $company = $user->company();
+        $key = $company->paynett_events_api_key;
         if (! $key) {
             abort_if($update, 409, 'Connect Paynett Events in Company Details first.');
 
@@ -69,9 +72,20 @@ class PaynettEventsController extends BaseController
         }
 
         $data = $update
-            ? $request->validate(['event_id' => ['present', 'nullable', 'uuid']])
+            ? $request->validate([
+                'event_id' => ['present', 'nullable', 'uuid'],
+                'expected_event_ids' => ['present', 'array', 'list'],
+                'expected_event_ids.*' => ['required', 'uuid', 'distinct:ignore_case'],
+            ])
             : $request->validate(['search' => ['nullable', 'string', 'max:255'], 'page' => ['sometimes', 'integer', 'min:1', 'max:100000']]);
-        $result = $this->plannerRequest($key, $update ? 'PUT' : 'GET', "{$type}/{$document->hashed_id}", $canEdit ? $data : []);
+        $method = $update ? 'PUT' : 'GET';
+        $result = $this->plannerRequest($company, $key, $method, "{$type}/{$document->hashed_id}", $canEdit ? $data : []);
+        abort_unless(
+            is_array($result['linked'] ?? null)
+                && ($update || (is_array($result['events'] ?? null) && is_bool($result['has_more'] ?? null))),
+            502,
+            'Paynett Events returned an unexpected response.'
+        );
 
         $response = ['linked' => $result['linked']];
         if (! $update) {
@@ -86,13 +100,16 @@ class PaynettEventsController extends BaseController
         return response()->json($response);
     }
 
-    private function plannerRequest(#[\SensitiveParameter] string $key, string $method, string $path, array $data): array
+    private function plannerRequest(Company $company, #[\SensitiveParameter] string $key, string $method, string $path, array $data): array
     {
         $url = rtrim((string) config('services.paynett_events.url'), '/');
         abort_unless(filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https', 503, 'Set PAYNETT_EVENTS_URL to the HTTPS planner URL on the Invoice Ninja server.');
 
+        abort_unless(filled($company->company_key), 422, 'Invoice Ninja could not identify the current company.');
+
         try {
-            $response = Http::acceptJson()->withToken($key)->withoutRedirecting()->connectTimeout(3)->timeout(15)
+            $response = Http::acceptJson()->withToken($key)->withHeader('X-Invoice-Ninja-Company', $company->company_key)
+                ->withoutRedirecting()->connectTimeout(3)->timeout(15)
                 ->send($method, "{$url}/api/invoice-ninja/events/{$path}", [$method === 'GET' ? 'query' : 'json' => $data]);
         } catch (ConnectionException) {
             abort(502, $method === 'PUT'
@@ -100,24 +117,22 @@ class PaynettEventsController extends BaseController
                 : 'Could not reach Paynett Events. Try again.');
         }
 
+        $result = $response->json();
         match ($response->status()) {
-            401, 403 => abort(422, 'Paynett Events rejected the company API key or the events module is unavailable.'),
+            401, 403 => abort(422, 'Check the Paynett Events API key, workspace company connection, and Events module.'),
             404 => abort(response()->json([
                 'message' => $method === 'PUT'
                     ? 'Paynett Events could not find the selected event.'
                     : 'The Paynett Events integration endpoint is unavailable. Check the planner URL and deployment.',
             ], $method === 'PUT' ? 404 : 502)),
-            409 => abort(409, 'This event already has a different document of this type. Refresh and choose another event.'),
+            409 => abort(409, ($result['code'] ?? null) === 'event_occupied'
+                ? 'This event already has a different document of this type. Refresh and choose another event.'
+                : 'The event link changed. Refresh and confirm the current link before trying again.'),
+            503 => abort(503, 'Paynett Events could not complete the request. Refresh before trying again.'),
             422 => abort(422, 'Paynett Events could not link this document. Check the workspace’s Invoice Ninja integration.'),
             default => null,
         };
-        $result = $response->json();
-        abort_unless(
-            $response->successful() && is_array($result['linked'] ?? null)
-                && ($method === 'PUT' || (is_array($result['events'] ?? null) && is_bool($result['has_more'] ?? null))),
-            502,
-            'Paynett Events returned an unexpected response.'
-        );
+        abort_unless($response->successful() && is_array($result), 502, 'Paynett Events returned an unexpected response.');
 
         return $result;
     }
