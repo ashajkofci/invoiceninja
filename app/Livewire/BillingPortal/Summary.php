@@ -73,7 +73,7 @@ class Summary extends Component
 
             $default_quantity = $bundle['one_time_products'][$product->hashed_id]['quantity'] ?? 1;
 
-            if($subscription->use_inventory_management && $product['in_stock_quantity'] < 1){
+            if ($subscription->use_inventory_management && $product['in_stock_quantity'] < 1) {
                 $default_quantity = 0;
             }
 
@@ -89,7 +89,7 @@ class Summary extends Component
 
             $default_quantity = $bundle['optional_recurring_products'][$product->hashed_id]['quantity'] ?? 0;
 
-            if($subscription->use_inventory_management && $product['in_stock_quantity'] < 1){
+            if ($subscription->use_inventory_management && $product['in_stock_quantity'] < 1) {
                 $default_quantity = 0;
             }
 
@@ -105,7 +105,7 @@ class Summary extends Component
 
             $default_quantity = $bundle['optional_one_time_products'][$product->hashed_id]['quantity'] ?? 0;
 
-            if($subscription->use_inventory_management && $product['in_stock_quantity'] < 1){
+            if ($subscription->use_inventory_management && $product['in_stock_quantity'] < 1) {
                 $default_quantity = 0;
             }
 
@@ -114,6 +114,7 @@ class Summary extends Component
                 'quantity' => $default_quantity,
                 'notes' => $product->markdownNotes(),
             ];
+
             
             $bundle['optional_one_time_products'][$product->hashed_id]['product']['is_recurring'] = false;
         }
