@@ -205,7 +205,21 @@ class TemplateEngine
         } elseif ($this->entity == 'payment') {
             $this->labels_and_values = (new PaymentEmailEngine($this->entity_obj, $this->entity_obj->client->contacts->first()))->generateLabelsAndValues();
         } else {
-            $this->labels_and_values = (new HtmlEngine($this->entity_obj->invitations->first()))->generateLabelsAndValues();
+            $invitation = $this->entity_obj->invitations->first();
+            if (!$invitation) {
+                // Preview unsent documents without creating a live invitation.
+                $contact ??= $this->entity_obj->client->contacts()->first();
+                if (!$contact) {
+                    abort(422, 'A client contact is required to preview this email.');
+                }
+
+                $invitation = $this->entity_obj->invitations()->make();
+                $invitation->key = 'preview';
+                $invitation->company()->associate($this->entity_obj->company);
+                $invitation->contact()->associate($contact);
+            }
+
+            $this->labels_and_values = (new HtmlEngine($invitation))->generateLabelsAndValues();
         }
 
 
