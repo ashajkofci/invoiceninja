@@ -7,6 +7,7 @@ destination=luciolisdkprod@dkprod.ch:/paynett/
 
 if [[ ${1:-} == --all ]]; then
   shift
+  apply=0
   case "${1:-}" in
     '') options=(--dry-run); echo 'Preview only. Add --apply to upload.' ;;
     --apply)
@@ -23,6 +24,7 @@ if [[ ${1:-} == --all ]]; then
         fi
       done
       options=()
+      apply=1
       shift
       ;;
     *) echo 'Usage: bash upload_server.sh --all [--apply]' >&2; exit 2 ;;
@@ -31,9 +33,9 @@ if [[ ${1:-} == --all ]]; then
     echo 'Usage: bash upload_server.sh --all [--apply]' >&2
     exit 2
   fi
-  rsync -rtvc --omit-dir-times --itemize-changes --stats "${options[@]}" \
+  rsync -rtvc --omit-dir-times --itemize-changes --stats ${options[@]+"${options[@]}"} \
     --exclude-from="$root/upload_server.exclude" -e 'ssh -p 2121' -- ./ "$destination"
-  if ((${#options[@]} == 0)); then
+  if ((apply)); then
     echo 'Upload complete. Installing production dependencies on the server...'
     if ! ssh -p 2121 luciolisdkprod@dkprod.ch \
       'cd /paynett && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader'; then
