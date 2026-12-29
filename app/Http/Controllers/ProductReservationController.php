@@ -102,7 +102,13 @@ class ProductReservationController extends BaseController
         $invoiceId = ($validated['entity_type'] ?? 'invoice') === 'invoice'
             ? data_get($invoice, 'id')
             : null;
-        $invoiceId = $invoiceId ? $this->decodePrimaryKey($invoiceId) : null;
+        // Flutter assigns temporary negative IDs to unsaved invoices.
+        $invoiceId = $invoiceId && !preg_match('/^-\d+$/', $invoiceId)
+            ? $this->decodePrimaryKey($invoiceId)
+            : null;
+        if ($invoiceId instanceof JsonResponse) {
+            return $invoiceId;
+        }
         $availability = $service->availability(
             $start,
             $end,

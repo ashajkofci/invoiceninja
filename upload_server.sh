@@ -59,12 +59,12 @@ for file in "$@"; do
   case "/$file/" in
     //*|*/../*|*/./../*) echo "Use repository-relative file paths: $file" >&2; exit 2 ;;
   esac
-  if [[ ! -f $file || $(realpath -e -- "$file") != "$root"/* ]]; then
+  if [[ ! -f $file || $(realpath -- "$file") != "$root"/* ]]; then
     echo "Not a file inside the repository: $file" >&2
     exit 2
   fi
   files+=("$file")
 done
 
-rsync -rtvR "${dry_run[@]}" -e 'ssh -p 2121' -- "${files[@]}" \
+rsync -rtvR ${dry_run[@]+"${dry_run[@]}"} -e 'ssh -p 2121' -- "${files[@]}" \
   "$destination"

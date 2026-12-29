@@ -42,11 +42,10 @@ return [
     |
     */
 
-    // 'queue' => env('SCOUT_QUEUE', true),
-    'queue' => [
-        'connection' => 'redis',
-        'queue' => 'scout'
-    ],
+    'queue' => env('SCOUT_DRIVER') && env('SCOUT_QUEUE', true) ? [
+        'connection' => env('QUEUE_CONNECTION', 'sync'),
+        'queue' => env('QUEUE_CONNECTION') === 'redis' ? 'scout' : null,
+    ] : false,
 
     /*
     |--------------------------------------------------------------------------
